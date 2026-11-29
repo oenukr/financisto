@@ -194,6 +194,64 @@ class AboutViewModelTest {
 
         assertEquals(AboutTab.ABOUT, viewModel.uiState.value.selectedTab)
         assertEquals(WebPageLoadState.Loading, viewModel.uiState.value.loadState)
+        assertEquals(0, viewModel.uiState.value.rendererGeneration)
+    }
+
+    @Test
+    fun selectTabAfterRenderProcessGoneIncrementsRendererGeneration() = transformTest {
+        val viewModel = createViewModel(testDispatcher, backgroundScope)
+        advance()
+
+        viewModel.onRenderProcessGone()
+        advance()
+        assertEquals(
+            WebPageLoadState.Error(reason = WebPageErrorReason.RENDERER_CRASHED),
+            viewModel.uiState.value.loadState,
+        )
+
+        viewModel.selectTab(AboutTab.ABOUT)
+        advance()
+
+        val state = viewModel.uiState.value
+        assertEquals(AboutTab.ABOUT, state.selectedTab)
+        assertEquals(WebPageLoadState.Loading, state.loadState)
+        assertEquals(1, state.rendererGeneration)
+    }
+
+    @Test
+    fun nonCrashErrorAfterRenderProcessGoneStillIncrementsRendererGenerationOnRetry() = transformTest {
+        val viewModel = createViewModel(testDispatcher, backgroundScope)
+        advance()
+
+        viewModel.onRenderProcessGone()
+        advance()
+        viewModel.onPageLoadError("ERR_FAILED")
+        advance()
+        viewModel.retry()
+        advance()
+
+        val state = viewModel.uiState.value
+        assertEquals(WebPageLoadState.Loading, state.loadState)
+        assertEquals(1, state.reloadNonce)
+        assertEquals(1, state.rendererGeneration)
+    }
+
+    @Test
+    fun nonCrashErrorAfterRenderProcessGoneStillIncrementsRendererGenerationOnSelectTab() = transformTest {
+        val viewModel = createViewModel(testDispatcher, backgroundScope)
+        advance()
+
+        viewModel.onRenderProcessGone()
+        advance()
+        viewModel.onPageLoadError("ERR_FAILED")
+        advance()
+        viewModel.selectTab(AboutTab.LICENSE)
+        advance()
+
+        val state = viewModel.uiState.value
+        assertEquals(AboutTab.LICENSE, state.selectedTab)
+        assertEquals(WebPageLoadState.Loading, state.loadState)
+        assertEquals(1, state.rendererGeneration)
     }
 
     private fun createViewModel(

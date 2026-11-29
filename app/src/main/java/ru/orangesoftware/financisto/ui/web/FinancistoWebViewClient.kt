@@ -111,6 +111,7 @@ class FinancistoWebViewClient(
     ): Boolean {
         val didCrash = detail.didCrash()
         Timber.e("WebView render process gone (didCrash=%b, url=%s)", didCrash, view.url)
+        FinancistoWebKitConfig.destroyWebViewSafely(view)
         callbacks.onRenderProcessGone(didCrash)
         return true
     }

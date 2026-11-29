@@ -56,6 +56,7 @@ class AboutViewModel(
     private val loadStateAtom = mutableStateOf<WebPageLoadState>(WebPageLoadState.Loading)
     private val reloadNonceAtom = mutableIntStateOf(0)
     private val rendererGenerationAtom = mutableIntStateOf(0)
+    private val rendererValidAtom = mutableStateOf(true)
 
     private val container = SavedStateContainer().apply {
         savedStateHandle.get<Bundle>(KEY_TRANSFORM_CONTAINER)?.let(::restoreState)
@@ -91,6 +92,7 @@ class AboutViewModel(
     fun selectTab(tab: AboutTab) {
         Snapshot.withMutableSnapshot {
             selectedTabOverride.value = tab
+            ensureValidRendererForNavigation()
             loadStateAtom.value = WebPageLoadState.Loading
         }
     }
@@ -120,6 +122,7 @@ class AboutViewModel(
 
     fun onRenderProcessGone() {
         Snapshot.withMutableSnapshot {
+            rendererValidAtom.value = false
             loadStateAtom.value = WebPageLoadState.Error(
                 reason = WebPageErrorReason.RENDERER_CRASHED,
             )
@@ -128,12 +131,16 @@ class AboutViewModel(
 
     fun retry() {
         Snapshot.withMutableSnapshot {
-            val currentError = loadStateAtom.value as? WebPageLoadState.Error
-            if (currentError?.reason == WebPageErrorReason.RENDERER_CRASHED) {
-                rendererGenerationAtom.intValue += 1
-            }
+            ensureValidRendererForNavigation()
             loadStateAtom.value = WebPageLoadState.Loading
             reloadNonceAtom.intValue += 1
+        }
+    }
+
+    private fun ensureValidRendererForNavigation() {
+        if (!rendererValidAtom.value) {
+            rendererGenerationAtom.intValue += 1
+            rendererValidAtom.value = true
         }
     }
 

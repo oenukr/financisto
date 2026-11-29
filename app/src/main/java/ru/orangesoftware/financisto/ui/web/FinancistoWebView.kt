@@ -53,16 +53,20 @@ fun FinancistoWebView(
     val surfaceColorArgb = MaterialTheme.colorScheme.surface.toArgb()
 
     Box(modifier = modifier.fillMaxSize()) {
-        FinancistoAndroidWebView(
-            url = url,
-            reloadNonce = reloadNonce,
-            rendererGeneration = rendererGeneration,
-            surfaceColorArgb = surfaceColorArgb,
-            onPageLoadStarted = { currentOnPageLoadStarted() },
-            onPageLoadFinished = { currentOnPageLoadFinished() },
-            onPageLoadError = { description -> currentOnPageLoadError(description) },
-            onRenderProcessGone = { currentOnRenderProcessGone() },
-        )
+        val isRendererCrashed =
+            (loadState as? WebPageLoadState.Error)?.reason == WebPageErrorReason.RENDERER_CRASHED
+        if (!isRendererCrashed) {
+            FinancistoAndroidWebView(
+                url = url,
+                reloadNonce = reloadNonce,
+                rendererGeneration = rendererGeneration,
+                surfaceColorArgb = surfaceColorArgb,
+                onPageLoadStarted = { currentOnPageLoadStarted() },
+                onPageLoadFinished = { currentOnPageLoadFinished() },
+                onPageLoadError = { description -> currentOnPageLoadError(description) },
+                onRenderProcessGone = { currentOnRenderProcessGone() },
+            )
+        }
 
         if (loadState is WebPageLoadState.Loading) {
             LinearProgressIndicator(

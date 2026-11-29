@@ -2,6 +2,7 @@
 package ru.orangesoftware.financisto.ui.web
 
 import android.net.Uri
+import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -18,6 +19,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -212,7 +215,7 @@ class FinancistoWebKitConfigTest {
     }
 
     @Test
-    fun onRenderProcessGoneInvokesCallbackAndReturnsTrue() {
+    fun onRenderProcessGoneDestroysWebViewInvokesCallbackAndReturnsTrue() {
         var receivedCrash: Boolean? = null
         val client = FinancistoWebViewClient(
             assetLoader = createTestAssetLoader(),
@@ -221,12 +224,29 @@ class FinancistoWebKitConfigTest {
                 onRenderProcessGone = { didCrash -> receivedCrash = didCrash },
             ),
         )
+        val parent = mock<ViewGroup>()
+        val webView = mock<WebView>()
+        whenever(webView.parent).thenReturn(parent)
         val detail = mock<RenderProcessGoneDetail>()
         whenever(detail.didCrash()).thenReturn(true)
 
-        val handled = client.onRenderProcessGone(mock(), detail)
+        val handled = client.onRenderProcessGone(webView, detail)
         assertTrue(handled)
         assertEquals(true, receivedCrash)
+        verify(webView).stopLoading()
+        verify(parent).removeView(webView)
+        verify(webView).removeAllViews()
+        verify(webView).destroy()
+    }
+
+    @Test
+    fun destroyWebViewSafelyIsIdempotent() {
+        val webView = mock<WebView>()
+
+        FinancistoWebKitConfig.destroyWebViewSafely(webView)
+        FinancistoWebKitConfig.destroyWebViewSafely(webView)
+
+        verify(webView, times(1)).destroy()
     }
 
     private fun createTestAssetLoader(): WebViewAssetLoader =

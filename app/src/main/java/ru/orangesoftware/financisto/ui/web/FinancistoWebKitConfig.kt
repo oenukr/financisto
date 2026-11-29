@@ -18,6 +18,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import timber.log.Timber
 import java.util.Locale
+import java.util.WeakHashMap
 
 object FinancistoWebKitConfig {
 
@@ -29,6 +30,8 @@ object FinancistoWebKitConfig {
     private const val FINANCISTO_WWW_HOST: String = "www.financisto.com"
     private const val SCHEME_HTTP: String = "http"
     private const val SCHEME_HTTPS: String = "https"
+
+    private val destroyedWebViews = WeakHashMap<WebView, Boolean>()
 
     fun assetUrl(assetFileName: String): String {
         val normalizedName = assetFileName.trimStart('/')
@@ -106,6 +109,17 @@ object FinancistoWebKitConfig {
     }
 
     fun destroyWebViewSafely(webView: WebView) {
+        val shouldDestroy = synchronized(destroyedWebViews) {
+            if (destroyedWebViews.containsKey(webView)) {
+                false
+            } else {
+                destroyedWebViews[webView] = true
+                true
+            }
+        }
+        if (!shouldDestroy) {
+            return
+        }
         webView.stopLoading()
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = null
