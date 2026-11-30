@@ -107,7 +107,7 @@ dependencies {
     implementation(libs.accompanist.permissions)
 
     // Webview
-    implementation(libs.accompanist.webview)
+    implementation(libs.androidx.webkit)
 
     // Preferences DataStore (SharedPreferences like APIs)
     implementation(libs.datastore.preferences)

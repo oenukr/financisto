@@ -153,7 +153,6 @@
     <ID>ImportOrdering:TemplateListAdapter.kt$import android.content.Context import android.database.Cursor import android.view.View import ru.orangesoftware.financisto.R import ru.orangesoftware.financisto.db.DatabaseAdapter</ID>
     <ID>ImportOrdering:TransactionAttribute.kt$import android.content.ContentValues import android.database.Cursor import ru.orangesoftware.financisto.db.DatabaseHelper.TransactionAttributeColumns</ID>
     <ID>ImportOrdering:UiUtils.kt$import android.content.Context import androidx.core.content.ContextCompat import com.wdullaer.materialdatetimepicker.date.DatePickerDialog import com.wdullaer.materialdatetimepicker.time.TimePickerDialog import ru.orangesoftware.financisto.R</ID>
-    <ID>ImportOrdering:WebViewDialog.kt$import android.app.Activity import android.app.AlertDialog import android.content.Context import android.content.SharedPreferences import android.content.pm.PackageInfo import android.webkit.WebView import ru.orangesoftware.financisto.R import ru.orangesoftware.financisto.utils.Utils</ID>
     <ID>Indentation:AbstractBlotterListAdapter.kt$AbstractBlotterListAdapter$ </ID>
     <ID>Indentation:AbstractGenericListAdapter.kt$AbstractGenericListAdapter$ </ID>
     <ID>Indentation:ActivityLayoutListener.kt$ActivityLayoutListener$ </ID>
@@ -476,12 +475,10 @@
     <ID>SwallowedException:MenuListItem.kt$MenuListItem.MENU_DONATE$ex: Exception</ID>
     <ID>SwallowedException:MyViewFlipper.kt$MyViewFlipper$e: IllegalArgumentException</ID>
     <ID>SwallowedException:PlannerViewModelAdversarialTest.kt$PlannerViewModelAdversarialTest$e: CancellationException</ID>
-    <ID>SwallowedException:WebViewDialog.kt$WebViewDialog$ex: Exception</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:TimberLogger.kt$TimberTree$Throwable()</ID>
     <ID>TooGenericExceptionCaught:DatabaseMappers.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FinancistoAutoBackupWorkManager.kt$FinancistoAutoBackupWorkManager$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MenuListItem.kt$MenuListItem.MENU_DONATE$ex: Exception</ID>
-    <ID>TooGenericExceptionCaught:WebViewDialog.kt$WebViewDialog$ex: Exception</ID>
     <ID>TooGenericExceptionThrown:BaseExchangeRateDownloaderTest.kt$BaseExchangeRateDownloaderTest.&lt;no name provided&gt;$throw RuntimeException("Boom")</ID>
     <ID>TooGenericExceptionThrown:HttpClientWrapper.kt$HttpClientWrapper$throw RuntimeException("HTTP Error: ${response.status}")</ID>
     <ID>TooGenericExceptionThrown:OpenExchangeRatesDownloader.kt$OpenExchangeRatesDownloader$throw RuntimeException("App ID is not set")</ID>

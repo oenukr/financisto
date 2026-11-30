@@ -1023,4 +1023,9 @@
     <string name="tx_dialog_pending_ai_draft_switch">Switch to draft</string>
     <string name="tx_dialog_pending_ai_draft_keep">Keep editing</string>
 
+    <!-- WebView -->
+    <string name="webview_load_error">Unable to load page.</string>
+    <string name="webview_renderer_crashed">Web content stopped unexpectedly.</string>
+    <string name="retry">Retry</string>
+
 </resources>
