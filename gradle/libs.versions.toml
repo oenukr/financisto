@@ -1,36 +1,36 @@
 [versions]
-accompanist = "0.36.0"
+accompanist = "0.37.3"
 activity-compose = "1.13.0"
-android_tools = "9.5.2"
+android_tools = "9.5.3"
 androidannotations = "4.8.0"
 appcompat = "1.8.0"
-appfunctions = "1.0.0-rc01"
+appfunctions = "1.0.0"
 appstate = "1.0.0-alpha03"
 biometric = "1.1.0"
-collection-ktx = "1.7.0"
+collection = "1.7.0"
 commons-io = "2.22.0"
 core-ktx = "1.19.1"
 datastore = "1.3.0"
 detekt = "1.23.8"
-glide = "5.0.9"
-glide-compose = "1.0.0-beta10"
+glide = "5.0.10"
+glide-compose = "1.0.0-beta11"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
-kotlinx-serialization = "1.11.0"
+kotlinx-serialization = "1.13.0"
 kover = "0.9.11"
 ksp = "2.3.14"
-ktor = "3.6.1"
-lifecycle = "2.11.0"
+ktor = "3.6.2"
+lifecycle = "2.11.1"
 lib-recur = "0.17.1"
 navigationevent = "1.2.0"
 screenshot-testing = "0.0.1-alpha16"
 test-core = "1.7.0"
 test-hamcrest = "3.0"
 test-junit = "4.13.2"
-test-mockito = "5.24.0"
+test-mockito = "5.25.0"
 test-mockito-kotlin = "6.4.0"
-test-robolectric = "4.18"
+test-robolectric = "4.18.1"
 webkit = "1.18.0"
 workmanager = "2.12.0"
 
@@ -42,16 +42,16 @@ androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 appfunctions-core = { module = "androidx.appfunctions:appfunctions", version.ref = "appfunctions" }
 appfunctions-compiler = { module = "androidx.appfunctions:appfunctions-compiler", version.ref = "appfunctions" }
+appfunctions-testing = { module = "androidx.appfunctions:appfunctions-testing", version.ref = "appfunctions" }
 appstate-statestore = { module = "androidx.appstate.statestore:statestore", version.ref = "appstate" }
 appstate-statestore-datastore = { module = "androidx.appstate.statestore:statestore-datastore", version.ref = "appstate" }
 appstate-transform = { module = "androidx.appstate.transform:transform", version.ref = "appstate" }
 appstate-transform-testing = { module = "androidx.appstate.transform:transform-testing", version.ref = "appstate" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
-collection-ktx = { module = "androidx.collection:collection-ktx", version.ref = "collection-ktx" }
+collection = { module = "androidx.collection:collection", version.ref = "collection" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
-datastore-preferences-rx = { module = "androidx.datastore:datastore-preferences-rxjava3", version.ref = "datastore" }
 detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
 eventbus = { module = "org.greenrobot:eventbus", version = "3.3.1" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
@@ -70,6 +70,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+kotlinx-serialization-json-okio = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-okio", version.ref = "kotlinx-serialization" }
 lib-recur = { module = "org.dmfs:lib-recur", version.ref = "lib-recur" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
@@ -91,7 +92,6 @@ rxjava3-bridge = { module = "com.github.akarnokd:rxjava3-bridge", version = "3.0
 rxjava3-rxandroid = { module = "io.reactivex.rxjava3:rxandroid", version = "3.0.2" }
 rxjava3-rxjava = { module = "io.reactivex.rxjava3:rxjava", version = "3.1.12" }
 screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot-testing" }
-sqlite-ktx = { module = "androidx.sqlite:sqlite-ktx", version = "2.7.1" }
 test-core = { module = "androidx.test:core", version.ref = "test-core" }
 test-hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "test-hamcrest" }
 test-junit = { module = "junit:junit", version.ref = "test-junit" }
@@ -100,7 +100,6 @@ test-mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.re
 test-robolectric = { module = "org.robolectric:robolectric", version.ref = "test-robolectric" }
 timber = { module = "com.jakewharton.timber:timber", version = "5.0.1" }
 workmanager = { module = "androidx.work:work-runtime", version.ref = "workmanager" }
-workmanager-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workmanager" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android_tools" }

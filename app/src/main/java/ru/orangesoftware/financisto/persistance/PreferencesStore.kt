@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 package ru.orangesoftware.financisto.persistance
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.VisibleForTesting
@@ -9,29 +8,38 @@ import androidx.appstate.statestore.StateStore
 import androidx.compose.runtime.State
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.net.toUri
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.rxjava3.rxPreferencesDataStore
-import androidx.datastore.rxjava3.RxDataStore
-import io.reactivex.rxjava3.core.Flowable
-import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.schedulers.Schedulers
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import ru.orangesoftware.financisto.appstate.BackupFolderUriKey
 import ru.orangesoftware.financisto.export.Export
 import ru.orangesoftware.financisto.persistance.PreferencesStore.PreferencesKeys.BACKUP_FOLDER_URI
 import ru.orangesoftware.financisto.persistance.PreferencesStore.PreferencesKeys.defaultPath
 import timber.log.Timber
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+@Suppress("InjectDispatcher")
 class PreferencesStore(
     private val context: Context,
     private val stateStore: StateStore = StateStore(),
     private val applicationScope: CoroutineScope? = null,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    private val Context.dataStoreRx: RxDataStore<Preferences> by rxPreferencesDataStore(name = "settings")
     private val seededFromLegacy = AtomicBoolean(false)
     private val writeLock = Any()
 
@@ -45,45 +53,38 @@ class PreferencesStore(
 
     val backupFolderUriState: State<String> = stateStore.getState(BackupFolderUriKey)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val backupPreferencesRx: Flowable<BackupPreferences> = context.dataStoreRx.data()
+    val backupPreferencesFlow: Flow<BackupPreferences> = context.settingsDataStore.data
         .map { preferences ->
             val folder = preferences[BACKUP_FOLDER_URI] ?: defaultPath
             BackupPreferences(folder.toUri())
         }
 
-    @SuppressLint("CheckResult")
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun seedFromLegacyIfNeeded() {
-        if (!seededFromLegacy.compareAndSet(false, true)) return
-        context.dataStoreRx.data()
-            .firstOrError()
-            .subscribeOn(Schedulers.io())
-            .subscribe(
-                { preferences ->
-                    val legacyFolder = preferences[BACKUP_FOLDER_URI]
-                    if (!legacyFolder.isNullOrBlank() && legacyFolder != defaultPath) {
-                        val applySeed = {
-                            Snapshot.withMutableSnapshot {
-                                if (stateStore.getState(BackupFolderUriKey).value == defaultPath) {
-                                    stateStore.setState(BackupFolderUriKey, legacyFolder)
-                                }
-                            }
-                        }
-                        if (applicationScope != null) {
-                            applicationScope.launch { applySeed() }
-                        } else {
-                            applySeed()
-                        }
-                    }
-                },
-                { error ->
-                    Timber.w(error, "Failed to seed backup folder URI from legacy DataStore")
-                },
-            )
+    fun getBackupPreferencesBlocking(): BackupPreferences = runBlocking(ioDispatcher) {
+        backupPreferencesFlow.first()
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+    fun seedFromLegacyIfNeeded() {
+        if (!seededFromLegacy.compareAndSet(false, true)) return
+        val launchScope = applicationScope ?: CoroutineScope(SupervisorJob() + ioDispatcher)
+        launchScope.launch(ioDispatcher) {
+            try {
+                val preferences = context.settingsDataStore.data.first()
+                val legacyFolder = preferences[BACKUP_FOLDER_URI]
+                if (!legacyFolder.isNullOrBlank() && legacyFolder != defaultPath) {
+                    Snapshot.withMutableSnapshot {
+                        if (stateStore.getState(BackupFolderUriKey).value == defaultPath) {
+                            stateStore.setState(BackupFolderUriKey, legacyFolder)
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                Timber.w(e, "Failed to seed backup folder URI from legacy DataStore")
+            }
+        }
+    }
+
     fun updateBackupFolderUri(folder: Uri) {
         val uriString = folder.toString()
         synchronized(writeLock) {
@@ -95,15 +96,11 @@ class PreferencesStore(
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun writeLegacyBackupFolderUri(uriString: String): String {
-        val notification = context.dataStoreRx.updateDataAsync { preferences ->
-            val mutablePreferences = preferences.toMutablePreferences()
+    private fun writeLegacyBackupFolderUri(uriString: String): String = runBlocking(ioDispatcher) {
+        val updated = context.settingsDataStore.edit { mutablePreferences ->
             mutablePreferences[BACKUP_FOLDER_URI] = uriString
-            Single.just(mutablePreferences)
-        }.materialize().blockingGet()
-        notification.error?.let { throw it }
-        return notification.value?.get(BACKUP_FOLDER_URI) ?: uriString
+        }
+        updated[BACKUP_FOLDER_URI] ?: uriString
     }
 }
 

@@ -44,7 +44,7 @@ object RequestPermission {
             return true
         }
         val backupPreferences: BackupPreferences =
-            dependencies.preferencesStore.backupPreferencesRx.blockingFirst()
+            dependencies.preferencesStore.getBackupPreferencesBlocking()
         val folderUri = backupPreferences.folder
         return if (folderUri.scheme == "content") {
             ctx.contentResolver.persistedUriPermissions.any { it.uri == folderUri }

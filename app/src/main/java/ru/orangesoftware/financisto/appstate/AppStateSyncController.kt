@@ -28,8 +28,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.okio.decodeFromBufferedSource
+import kotlinx.serialization.json.okio.encodeToBufferedSink
 import okio.Buffer
 import okio.FileSystem
 import okio.Path.Companion.toPath
@@ -84,6 +89,7 @@ class AppStateSyncController(
         }
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
     suspend fun <T, K> persistKey(key: K, value: T)
     where K : StateStoreKey<T>, K : PersistToDataStore<T> {
         val dataStore = synchronized(lock) {
@@ -93,14 +99,14 @@ class AppStateSyncController(
         dataStore.updateData { current ->
             val currentBuffer = Buffer()
             StateStoreSerializer.writeTo(current, currentBuffer)
-            val raw = currentBuffer.readUtf8()
-            val updatedMap = if (raw.isBlank()) {
+            val updatedMap = if (isBlankJsonBuffer(currentBuffer)) {
                 mutableMapOf()
             } else {
-                json.decodeFromString<Map<String, String>>(raw).toMutableMap()
+                json.decodeFromBufferedSource(stringMapSerializer, currentBuffer).toMutableMap()
             }
             updatedMap[key.name] = encodedValue
-            val nextBuffer = Buffer().writeUtf8(json.encodeToString(updatedMap))
+            val nextBuffer = Buffer()
+            json.encodeToBufferedSink(stringMapSerializer, updatedMap, nextBuffer)
             StateStoreSerializer.readFrom(nextBuffer)
         }
         synchronized(lock) {
@@ -140,6 +146,7 @@ class AppStateSyncController(
         )
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
     private suspend fun <T, K> restoreKeyFromDataStore(
         dataStore: DataStore<StateStorePreferences>,
         key: K,
@@ -148,11 +155,10 @@ class AppStateSyncController(
         val currentPrefs = dataStore.data.first()
         val buffer = Buffer()
         StateStoreSerializer.writeTo(currentPrefs, buffer)
-        val raw = buffer.readUtf8()
-        val storedJson = if (raw.isBlank()) {
+        val storedJson = if (isBlankJsonBuffer(buffer)) {
             null
         } else {
-            json.decodeFromString<Map<String, String>>(raw)[key.name]
+            json.decodeFromBufferedSource(stringMapSerializer, buffer)[key.name]
         }
         if (storedJson != null) {
             try {
@@ -227,6 +233,16 @@ class AppStateSyncController(
         const val MAX_RETRY_DELAY_MS = 16_000L
         const val MAX_BACKOFF_SHIFT = 6
         val json = Json
+        val stringMapSerializer = MapSerializer(String.serializer(), String.serializer())
+        val WHITESPACE_BYTES = setOf(
+            ' '.code.toByte(),
+            '\t'.code.toByte(),
+            '\n'.code.toByte(),
+            '\r'.code.toByte(),
+        )
+
+        fun isBlankJsonBuffer(buffer: Buffer): Boolean =
+            (0L until buffer.size).all { index -> buffer[index] in WHITESPACE_BYTES }
 
         fun computeBackoffDelayMs(
             consecutiveFailures: Int,
