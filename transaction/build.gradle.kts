@@ -119,15 +119,6 @@ kotlin {
     jvmToolchain(21)
 }
 
-abstract class LibraryScreenshotRJarArgumentProvider : CommandLineArgumentProvider {
-    @get:Classpath
-    abstract val classpathEntries: ConfigurableFileCollection
-
-    override fun asArguments(): Iterable<String> = listOf(
-        "-DPreviewScreenshotTestEngineInput.Renderer.mainAllClassPath=${classpathEntries.asPath}",
-    )
-}
-
 tasks.withType<Test>().configureEach {
     jvmArgs("-XX:+EnableDynamicAgentLoading")
     if (name.contains("ScreenshotTest", ignoreCase = true)) {
@@ -135,16 +126,5 @@ tasks.withType<Test>().configureEach {
         systemProperty("user.timezone", "UTC")
         systemProperty("user.language", "en")
         systemProperty("user.country", "US")
-        jvmArgumentProviders.add(
-            objects.newInstance<LibraryScreenshotRJarArgumentProvider>().apply {
-                classpathEntries.from(
-                    layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"),
-                    layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes"),
-                    layout.buildDirectory.file(
-                        "intermediates/compile_and_runtime_r_class_jar/debugScreenshotTest/processDebugScreenshotTestResources/R.jar",
-                    ),
-                )
-            },
-        )
     }
 }

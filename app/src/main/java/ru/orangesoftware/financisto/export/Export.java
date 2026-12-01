@@ -103,7 +103,7 @@ public abstract class Export {
 
     public static DocumentFile getBackupFolder(Context context) {
         Uri path;
-        BackupPreferences backupPreferences = dependencies.getPreferencesStore().getBackupPreferencesRx().blockingFirst();
+        BackupPreferences backupPreferences = dependencies.getPreferencesStore().getBackupPreferencesBlocking();
         path = backupPreferences.getFolder();
         DocumentFile file = null;
         try {

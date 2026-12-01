@@ -75,7 +75,6 @@
     <ID>CommentSpacing:TransparentLayout.kt$TransparentLayout$//gray</ID>
     <ID>CommentWrapping:Backup.kt$Backup$/* todo: seems not used, found only in old 20110422_0051_create_split_table.sql, should be removed then */</ID>
     <ID>CommentWrapping:PermissionsPreferenceContent.kt$/*koinInject()*/</ID>
-    <ID>CommentWrapping:PreferencesStore.kt$PreferencesStore$/*Observable.create { emitter -&gt; runBlocking { backupPreferencesFlow.collect { value -&gt; emitter.onNext(value) } emitter.onComplete() } }*/</ID>
     <ID>CommentWrapping:ReportActivity.kt$ReportActivity$/*context*/</ID>
     <ID>CommentWrapping:ReportViewModel.kt$ReportViewModel$/*_currentReport.value?.reportType?.name.orEmpty()*/</ID>
     <ID>CommentWrapping:SearchFilterTextWatcherListener.kt$SearchFilterTextWatcherListener$/*UI thread*/</ID>
@@ -195,7 +194,6 @@
     <ID>Indentation:PeriodReport.kt$PeriodReport$ </ID>
     <ID>Indentation:PeriodValue.kt$PeriodValue$ </ID>
     <ID>Indentation:PinDialogPreference.kt$PinDialogPreference$ </ID>
-    <ID>Indentation:PreferencesStore.kt$PreferencesStore$ </ID>
     <ID>Indentation:ProjectsReport.kt$ProjectsReport$ </ID>
     <ID>Indentation:Recurrence.kt$Recurrence$ </ID>
     <ID>Indentation:RecurrenceFrequency.kt$RecurrenceFrequency$ </ID>
@@ -282,7 +280,6 @@
     <ID>MaxLineLength:MenuListItem.kt$MenuListItem.MenuEntities$SMS_TEMPLATES : MenuEntities</ID>
     <ID>MaxLineLength:PeriodReport.kt$PeriodReport$override</ID>
     <ID>MaxLineLength:PermissionsPreferenceContent.kt$// isSwitchDisabled = storagePermissionState.status.isGranted || (!storagePermissionState.status.isGranted &amp;&amp; !storagePermissionState.status.shouldShowRationale),</ID>
-    <ID>MaxLineLength:PermissionsPreferenceContent.kt$val latestFolder = preferencesStore.backupPreferencesRx.blockingFirst()//backupPreferencesFlow.collectAsState(initial = null)</ID>
     <ID>MaxLineLength:PinActivity.kt$PinActivity$}</ID>
     <ID>MaxLineLength:PlannerViewModelAdversarialTest.kt$PlannerViewModelAdversarialTest.&lt;no name provided&gt;$return MatrixCursor(arrayOf("_id", "from_account_id", "to_account_id", "from_amount", "to_amount", "datetime"))</ID>
     <ID>MaxLineLength:RateNode.kt$RateNode$sb.append("1").append(currencyFrom.name).append("=").append(nf.format(r)).append(currencyTo.name).append(", ")</ID>
@@ -370,7 +367,6 @@
     <ID>NoMultipleSpaces:DatabaseUtils.kt$DatabaseUtils$ </ID>
     <ID>NoMultipleSpaces:IncomeExpenseAmount.kt$IncomeExpenseAmount$ </ID>
     <ID>NoMultipleSpaces:NotificationOptions.kt$NotificationOptions.LedColor$ </ID>
-    <ID>NoMultipleSpaces:PreferencesStore.kt$PreferencesStore$ </ID>
     <ID>NoMultipleSpaces:RecurrenceFrequency.kt$RecurrenceFrequency$ </ID>
     <ID>NoMultipleSpaces:TransactionsTotalCalculatorBenchmark.kt$TransactionsTotalCalculatorBenchmark$ </ID>
     <ID>NoSemicolons:AccountType.kt$AccountType.OTHER$;</ID>
@@ -383,7 +379,6 @@
     <ID>NoSemicolons:NotificationOptions.kt$NotificationOptions.VibrationPattern.THREE_LONG$;</ID>
     <ID>NoSemicolons:PayeeByPeriodReport.kt$PayeeByPeriodReport$;</ID>
     <ID>NoSemicolons:PicturesUtil.kt$PicturesUtil$;</ID>
-    <ID>NoSemicolons:PreferencesStore.kt$PreferencesStore$;</ID>
     <ID>NoSemicolons:RecurrenceFrequency.kt$RecurrenceFrequency.GEEKY$;</ID>
     <ID>NoSemicolons:RecurrenceUntil.kt$RecurrenceUntil.STOPS_ON_DATE$;</ID>
     <ID>NoSemicolons:TransactionStatus.kt$TransactionStatus.RECONCILED$;</ID>
@@ -439,7 +434,6 @@
     <ID>SpacingAroundComma:PayeeSelector.kt$PayeeSelector$,</ID>
     <ID>SpacingAroundComma:PermissionsPreferenceContent.kt$,</ID>
     <ID>SpacingAroundCurly:CursorItemSource.kt$CursorItemSource${</ID>
-    <ID>SpacingAroundCurly:PreferencesStore.kt$PreferencesStore$}</ID>
     <ID>SpacingAroundCurly:QifUtils.kt$QifUtils${</ID>
     <ID>SpacingAroundKeyword:CursorItemSource.kt$CursorItemSource$if</ID>
     <ID>SpacingAroundKeyword:ScheduledAlarmReceiver.kt$ScheduledAlarmReceiver$when</ID>

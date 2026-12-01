@@ -111,7 +111,6 @@ dependencies {
 
     // Preferences DataStore (SharedPreferences like APIs)
     implementation(libs.datastore.preferences)
-    implementation(libs.datastore.preferences.rx)
 
     // Koin - dependency injection
     // Koin - BOM
@@ -138,7 +137,7 @@ dependencies {
 
     // Google Kotlin extensions
     implementation(libs.core.ktx)
-    implementation(libs.collection.ktx)
+    implementation(libs.collection)
 
     // Lifecycle extensions
     implementation(libs.lifecycle.runtime.ktx)
@@ -155,6 +154,7 @@ dependencies {
 
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.serialization.json.okio)
     implementation(libs.lib.recur)
 
     implementation(libs.appcompat)
@@ -198,6 +198,7 @@ dependencies {
     testImplementation(libs.test.mockito.kotlin)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.appstate.transform.testing)
+    testImplementation(libs.appfunctions.testing)
 
     implementation(project(":appfunctions"))
     implementation(project(":core:designsystem"))
@@ -262,6 +263,7 @@ kotlin {
 
 tasks.withType<Test> {
     jvmArgs("-XX:+EnableDynamicAgentLoading")
+    systemProperty("robolectric.installDefaultUncaughtExceptionHandler", "true")
     testLogging {
         events("failed", "passed", "skipped")
         setExceptionFormat("full")

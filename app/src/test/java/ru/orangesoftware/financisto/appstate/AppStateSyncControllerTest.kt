@@ -2,8 +2,10 @@
 package ru.orangesoftware.financisto.appstate
 
 import android.content.Context
+import androidx.appstate.datastore.PersistToDataStore
 import androidx.appstate.datastore.StateStoreSerializer
 import androidx.appstate.statestore.StateStore
+import androidx.appstate.statestore.StateStoreKey
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.okio.OkioStorage
@@ -14,6 +16,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import org.junit.Assert.assertEquals
@@ -254,4 +258,63 @@ class AppStateSyncControllerTest {
             appJob.cancel()
         }
     }
+
+    @Test
+    fun persistKeyHandlesEmptyAndUpdatedStoreRoundTripViaOkioStreaming() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val appJob = SupervisorJob()
+        val storeFile = tempFolder.newFile("app_state_okio_roundtrip.json")
+        val initialController = createController(appJob, dispatcher, storeFile)
+        val testStringKey = object :
+            StateStoreKey<String>(defaultValue = "default"),
+            PersistToDataStore<String> {
+            override val name: String = "test_string_key"
+            override val serializer: KSerializer<String> = String.serializer()
+        }
+        val updatedValue = "updated-value"
+        initialController.persistKey(testStringKey, "first-value")
+        initialController.persistKey(testStringKey, updatedValue)
+        initialController.persistKey(
+            AiDraftSessionKey,
+            AiDraftSessionState(
+                savedHistory = listOf(SavedDraftEntry(draftId = "draft-okio", transactionId = 77L)),
+            ),
+        )
+        initialController.stop()
+
+        val restoredStore = StateStore()
+        val restoredController = createController(appJob, dispatcher, storeFile, restoredStore)
+        try {
+            restoredController.ensureKeyRestored(testStringKey)
+            restoredController.ensureKeyRestored(AiDraftSessionKey)
+            assertEquals(updatedValue, restoredStore.getState(testStringKey).value)
+            assertEquals(
+                listOf(SavedDraftEntry("draft-okio", 77L)),
+                restoredStore.getState(AiDraftSessionKey).value.savedHistory,
+            )
+        } finally {
+            restoredController.stop()
+            appJob.cancel()
+        }
+    }
+
+    private fun createController(
+        appJob: kotlinx.coroutines.CompletableJob,
+        dispatcher: kotlinx.coroutines.CoroutineDispatcher,
+        storeFile: java.io.File,
+        stateStore: StateStore = StateStore(),
+    ): AppStateSyncController = AppStateSyncController(
+        context = context,
+        stateStore = stateStore,
+        applicationScope = CoroutineScope(appJob + dispatcher),
+        ioDispatcher = dispatcher,
+        dataStoreFactory = { scope ->
+            DataStoreFactory.create(
+                storage = OkioStorage(FileSystem.SYSTEM, StateStoreSerializer) {
+                    storeFile.absolutePath.toPath()
+                },
+                scope = scope,
+            )
+        },
+    )
 }

@@ -149,8 +149,32 @@ class PermissionsViewModelTest {
         preferencesStore.updateBackupFolderUri(targetUri)
 
         assertEquals(targetUri.toString(), stateStore.getState(BackupFolderUriKey).value)
-        val persistedRx = preferencesStore.backupPreferencesRx.firstOrError().blockingGet()
-        assertEquals(targetUri, persistedRx.folder)
+        val persisted = preferencesStore.getBackupPreferencesBlocking()
+        assertEquals(targetUri, persisted.folder)
+    }
+
+    @Test
+    fun seedFromLegacyIfNeededPopulatesStateStoreFromCoroutineDataStore() {
+        val targetUri = "content://com.android.externalstorage.documents/tree/primary%3ASeeded".toUri()
+        preferencesStore.updateBackupFolderUri(targetUri)
+
+        val freshStateStore = StateStore()
+        val appScope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+        val seededStore = PreferencesStore(
+            context = RuntimeEnvironment.getApplication(),
+            stateStore = freshStateStore,
+            applicationScope = appScope,
+        )
+        seededStore.seedFromLegacyIfNeeded()
+
+        val deadlineMs = System.currentTimeMillis() + 2_000L
+        while (freshStateStore.getState(BackupFolderUriKey).value != targetUri.toString() &&
+            System.currentTimeMillis() < deadlineMs
+        ) {
+            Thread.sleep(10L)
+        }
+        assertEquals(targetUri.toString(), freshStateStore.getState(BackupFolderUriKey).value)
+        appScope.cancel()
     }
 
     @Test

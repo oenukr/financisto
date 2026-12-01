@@ -156,6 +156,7 @@ class FinancistoTransactionPortsTest : AbstractDbTest() {
 
             withTimeout(10_000L) {
                 while (!dataStoreFile.exists() || !dataStoreFile.readText().contains("draft-roundtrip-pending")) {
+                    Snapshot.sendApplyNotifications()
                     delay(25L)
                 }
             }
@@ -175,6 +176,7 @@ class FinancistoTransactionPortsTest : AbstractDbTest() {
             )
             withTimeout(10_000L) {
                 while (stateStore2.getState(AiDraftSessionKey).value != expectedState) {
+                    Snapshot.sendApplyNotifications()
                     delay(25L)
                 }
             }
