@@ -12,6 +12,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.IntentCompat;
+
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.recur.NotificationOptions;
 import ru.orangesoftware.financisto.utils.EnumUtils;
@@ -105,8 +107,8 @@ public class NotificationOptionsActivity extends AbstractActivity {
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 		super.onActivityResult(requestCode, resultCode, data);
-		if (requestCode == PICKUP_RINGTONE && resultCode == RESULT_OK) {
-			Uri ringtoneUri = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+		if (requestCode == PICKUP_RINGTONE && resultCode == RESULT_OK && data != null) {
+			Uri ringtoneUri = IntentCompat.getParcelableExtra(data, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
 			options.setSound(ringtoneUri != null ? ringtoneUri.toString() : null);
 			updateOptions();
 		}

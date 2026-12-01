@@ -156,7 +156,7 @@ public class AccountWidget extends AppWidgetProvider {
         Intent intent = new Intent(WIDGET_UPDATE_ACTION, widgetUri, context, providerClass);
         intent.putExtra(WIDGET_ID, widgetId);
         intent.putExtra("ts", System.currentTimeMillis());
-        PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         updateViews.setOnClickPendingIntent(R.id.account_icon, pendingIntent);
     }
 

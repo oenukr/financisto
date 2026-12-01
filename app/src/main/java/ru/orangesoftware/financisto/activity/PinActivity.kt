@@ -57,6 +57,11 @@ class PinActivity : AppCompatActivity(), PinView.PinListener {
         biometricPrompt.authenticate(promptInfo)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onConfirm(pinBase64: String) {}
 
     override fun onSuccess(pinBase64: String?) {

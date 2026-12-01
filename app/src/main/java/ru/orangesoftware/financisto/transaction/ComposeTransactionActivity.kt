@@ -175,6 +175,7 @@ class ComposeTransactionActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         val incoming = TransactionEntryRouter.resolveLaunchArgs(intent)
         if (incoming is TransactionLaunchArgs.AiDraft) {
             handleIncomingAiDraft(incoming.draft)

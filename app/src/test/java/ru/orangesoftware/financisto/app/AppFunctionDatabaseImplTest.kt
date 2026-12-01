@@ -48,6 +48,7 @@ import ru.orangesoftware.financisto.transaction.port.ReceiptMediaPort
 import ru.orangesoftware.financisto.transaction.port.TransactionRepository
 import ru.orangesoftware.financisto.utils.CurrencyCache
 import ru.orangesoftware.financisto.utils.PicturesUtil
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -116,18 +117,18 @@ class AppFunctionDatabaseImplTest : AbstractDbTest() {
 
     @Test
     fun testSaveReceiptPictureAndParseExifDateTime() {
-        val tempReceipt = File.createTempFile("test_receipt", ".jpg", context.cacheDir)
         val expectedBytes = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())
-        tempReceipt.writeBytes(expectedBytes)
+        val contentUri = Uri.parse("content://com.example.gallery/test_receipt.jpg")
+        Shadows.shadowOf(context.contentResolver)
+            .registerInputStream(contentUri, ByteArrayInputStream(expectedBytes))
 
-        val savedFileName = appDb.saveReceiptPicture(Uri.fromFile(tempReceipt))
+        val savedFileName = appDb.saveReceiptPicture(contentUri)
         assertNotNull(savedFileName)
 
         val storedFile = PicturesUtil.pictureFile(savedFileName.orEmpty(), false)
         assertTrue(storedFile.exists())
         assertArrayEquals(expectedBytes, storedFile.readBytes())
         storedFile.delete()
-        tempReceipt.delete()
 
         assertEquals(
             LocalDateTime.of(2026, 11, 5, 14, 30, 15),
@@ -139,6 +140,28 @@ class AppFunctionDatabaseImplTest : AbstractDbTest() {
         )
         assertNull(AppFunctionDatabaseImpl.parseExifDateTime("invalid-date"))
         assertNull(AppFunctionDatabaseImpl.parseExifDateTime(null))
+    }
+
+    @Test
+    fun testSaveReceiptPictureAndExifRejectFileAndOwnAuthorityUris() {
+        val tempReceipt = File.createTempFile("rejected_receipt", ".jpg", context.cacheDir).apply {
+            writeBytes(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte()))
+        }
+        try {
+            val fileUri = Uri.fromFile(tempReceipt)
+            assertNull(appDb.saveReceiptPicture(fileUri))
+            assertNull(appDb.extractReceiptImageDateTime(fileUri))
+
+            val ownProviderUri = Uri.parse("content://${context.packageName}/financisto/secret.jpg")
+            Shadows.shadowOf(context.contentResolver).registerInputStream(
+                ownProviderUri,
+                ByteArrayInputStream(byteArrayOf(0x01, 0x02, 0x03)),
+            )
+            assertNull(appDb.saveReceiptPicture(ownProviderUri))
+            assertNull(appDb.extractReceiptImageDateTime(ownProviderUri))
+        } finally {
+            tempReceipt.delete()
+        }
     }
 
     @Test

@@ -6,6 +6,7 @@ import static android.view.View.VISIBLE;
 import static ru.orangesoftware.financisto.activity.RequestPermission.isRequestingPermission;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -25,6 +26,7 @@ import androidx.core.content.FileProvider;
 import ru.orangesoftware.financisto.BuildConfig;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.utils.PicturesUtil;
+import timber.log.Timber;
 
 public class NodeInflater {
 
@@ -199,11 +201,16 @@ public class NodeInflater {
                 String fileName = (String) imageView.getTag(R.id.attached_picture);
                 if (fileName != null) {
                     Uri target = FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID, PicturesUtil.pictureFile(fileName, true));
-                    Intent intent = new Intent();
-                    intent.setAction(Intent.ACTION_VIEW);
+                    Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.setDataAndType(target, "image/jpeg");
-                    intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    context.startActivity(intent);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    Intent chooser = Intent.createChooser(intent, null);
+                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try {
+                        context.startActivity(chooser);
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        Timber.w(e, "Unable to open attached picture");
+                    }
                 }
             });
             PicturesUtil.showImage(context, imageView, pictureFileName);

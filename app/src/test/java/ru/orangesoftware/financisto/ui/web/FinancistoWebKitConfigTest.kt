@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 package ru.orangesoftware.financisto.ui.web
 
+import android.app.Application
+import android.content.Intent
 import android.net.Uri
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
@@ -24,6 +26,7 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import java.io.ByteArrayInputStream
 
 @RunWith(RobolectricTestRunner::class)
@@ -247,6 +250,41 @@ class FinancistoWebKitConfigTest {
         FinancistoWebKitConfig.destroyWebViewSafely(webView)
 
         verify(webView, times(1)).destroy()
+    }
+
+    @Test
+    fun openExternalUriAllowsOnlyHttpHttpsAndMailtoWithBrowsableCategory() {
+        val app: Application = RuntimeEnvironment.getApplication()
+        val allowedUris = listOf(
+            "https://github.com/oenukr/financisto".toUri(),
+            "http://billybarker.net/".toUri(),
+            "mailto:support@financisto.com".toUri(),
+        )
+        allowedUris.forEach { uri ->
+            assertTrue("Expected $uri to be allowed", FinancistoWebKitConfig.openExternalUri(app, uri))
+            val started = shadowOf(app).nextStartedActivity
+            assertNotNull("Expected activity to start for $uri", started)
+            assertEquals(Intent.ACTION_VIEW, started.action)
+            assertEquals(uri, started.data)
+            assertTrue(started.hasCategory(Intent.CATEGORY_BROWSABLE))
+            assertTrue(started.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        }
+    }
+
+    @Test
+    fun openExternalUriBlocksDisallowedSchemes() {
+        val app: Application = RuntimeEnvironment.getApplication()
+        val blockedUris = listOf(
+            "file:///etc/hosts".toUri(),
+            "content://ru.orangesoftware.financisto/secret".toUri(),
+            "javascript:alert(1)".toUri(),
+            "tel:+15551234567".toUri(),
+            "intent://scan/#Intent;scheme=zxing;end".toUri(),
+        )
+        blockedUris.forEach { uri ->
+            assertFalse("Expected $uri to be blocked", FinancistoWebKitConfig.openExternalUri(app, uri))
+            assertNull("Did not expect activity to start for $uri", shadowOf(app).nextStartedActivity)
+        }
     }
 
     private fun createTestAssetLoader(): WebViewAssetLoader =

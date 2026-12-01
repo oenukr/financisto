@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.database.Cursor;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.IntentCompat;
 
 import java.util.Date;
 import java.util.EnumMap;
@@ -98,7 +99,10 @@ public class Transaction extends TransactionBase {
     }
 
     public static Transaction fromIntentAsSplit(Intent intent) {
-        return (Transaction) intent.getSerializableExtra(SPLIT_BLOB);
+        if (intent == null) {
+            return null;
+        }
+        return IntentCompat.getSerializableExtra(intent, SPLIT_BLOB, Transaction.class);
     }
 
     public static Transaction fromBlotterCursor(Cursor c) {
