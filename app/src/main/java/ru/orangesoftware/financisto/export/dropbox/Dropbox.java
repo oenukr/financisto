@@ -26,7 +26,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-import ru.orangesoftware.financisto.BuildConfig;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.app.DependenciesHolder;
 import ru.orangesoftware.financisto.export.ImportExportException;
@@ -37,7 +36,7 @@ public class Dropbox {
 
     private final Logger logger = new DependenciesHolder().getLogger();
 
-    private static final String APP_KEY = BuildConfig.DROPBOX_APP_KEY;
+    private static final String APP_KEY = "";//BuildConfig.DROPBOX_APP_KEY;
 
     private final Context context;
 
