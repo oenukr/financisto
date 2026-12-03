@@ -19,9 +19,11 @@ if [ -f "$PROPS_FILE" ]; then
     TMP_FILE=$(mktemp "${PROPS_FILE}.XXXXXX")
     awk -v key="$KEY" '
         BEGIN { updated = 0 }
-        /^[[:space:]]*dropboxAppKey[[:space:]]*=/ {
-            print "dropboxAppKey=" key
-            updated = 1
+        /^[[:space:]]*dropboxAppKey([[:space:]]*[:=]|[[:space:]]+|$)/ {
+            if (!updated) {
+                print "dropboxAppKey=" key
+                updated = 1
+            }
             next
         }
         { print }
