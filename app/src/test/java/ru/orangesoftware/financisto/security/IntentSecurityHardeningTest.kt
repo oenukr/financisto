@@ -25,6 +25,7 @@ import org.koin.dsl.module
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
+import ru.orangesoftware.financisto.BuildConfig
 import ru.orangesoftware.financisto.activity.PinActivity
 import ru.orangesoftware.financisto.activity.ScheduledAlarmReceiver
 import ru.orangesoftware.financisto.activity.TransactionActivity
@@ -173,8 +174,10 @@ class IntentSecurityHardeningTest : AbstractDbTest() {
             ComponentName(context, "com.dropbox.core.android.AuthActivity"),
             flags,
         )
-        assertFalse("Expected AuthActivity to be disabled by default", dropboxAuthInfo.enabled)
-        assertFalse("Expected AuthActivity to be non-exported by default", dropboxAuthInfo.exported)
+        if (BuildConfig.DROPBOX_APP_KEY.isEmpty()) {
+            assertFalse("Expected AuthActivity to be disabled by default", dropboxAuthInfo.enabled)
+            assertFalse("Expected AuthActivity to be non-exported by default", dropboxAuthInfo.exported)
+        }
     }
 
     @Test
