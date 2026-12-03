@@ -25,33 +25,44 @@ if [ -f "$PROPS_FILE" ]; then
             }
             return (n % 2) == 1
         }
-        BEGIN { updated = 0; in_other_cont = 0; in_dropbox_cont = 0 }
-        {
-            clean = $0
-            sub(/\r$/, "", clean)
+        function process_line(line, suffix) {
             if (in_dropbox_cont) {
-                in_dropbox_cont = has_continuation(clean)
-                next
+                in_dropbox_cont = has_continuation(line)
+                return
             }
             if (in_other_cont) {
-                print
-                in_other_cont = has_continuation(clean)
-                next
+                print line suffix
+                in_other_cont = has_continuation(line)
+                return
             }
-            if (clean ~ /^[[:space:]]*($|[#!])/) {
-                print
-                next
+            if (line ~ /^[[:space:]]*($|[#!])/) {
+                print line suffix
+                return
             }
-            if (clean ~ /^[[:space:]]*dropboxAppKey([[:space:]]*[:=]|[[:space:]]+|$)/) {
+            if (line ~ /^[[:space:]]*dropboxAppKey([[:space:]]*[:=]|[[:space:]]+|$)/) {
                 if (!updated) {
-                    print "dropboxAppKey=" key
+                    print "dropboxAppKey=" key suffix
                     updated = 1
                 }
-                in_dropbox_cont = has_continuation(clean)
+                in_dropbox_cont = has_continuation(line)
+                return
+            }
+            print line suffix
+            in_other_cont = has_continuation(line)
+        }
+        BEGIN { updated = 0; in_other_cont = 0; in_dropbox_cont = 0 }
+        {
+            rec = $0
+            had_crlf = sub(/\r$/, "", rec)
+            if (rec == "") {
+                process_line("", had_crlf ? "\r" : "")
                 next
             }
-            print
-            in_other_cont = has_continuation(clean)
+            n = split(rec, parts, "\r")
+            suffix = (n == 1 && had_crlf) ? "\r" : ""
+            for (k = 1; k <= n; k++) {
+                process_line(parts[k], suffix)
+            }
         }
         END {
             if (!updated) {
