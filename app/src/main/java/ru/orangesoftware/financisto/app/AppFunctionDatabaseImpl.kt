@@ -226,7 +226,8 @@ class AppFunctionDatabaseImpl(
     private fun openUriStream(uri: Uri): InputStream? {
         val context = db.context
         val isContentUri = uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)
-        val isOwnAuthority = context != null && uri.authority?.substringAfterLast('@').equals(context.packageName, ignoreCase = true)
+        val isOwnAuthority = context != null &&
+            uri.authority?.substringAfterLast('@').equals(context.packageName, ignoreCase = true)
         return if (!isContentUri || isOwnAuthority) {
             Timber.w("Rejected disallowed receipt URI scheme or authority: %s", uri)
             null
