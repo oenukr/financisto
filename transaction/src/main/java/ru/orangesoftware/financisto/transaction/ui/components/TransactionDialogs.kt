@@ -4,6 +4,8 @@ package ru.orangesoftware.financisto.transaction.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
@@ -78,7 +80,9 @@ fun TransactionDatePickerDialog(
             }
         },
     ) {
-        DatePicker(state = datePickerState)
+        Box(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            DatePicker(state = datePickerState)
+        }
     }
 }
 
@@ -107,7 +111,9 @@ fun TransactionTimePickerDialog(
         title = { Text(stringResource(R.string.tx_dialog_select_time)) },
         text = {
             Box(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 contentAlignment = Alignment.Center,
             ) {
                 TimePicker(state = timePickerState)

@@ -60,9 +60,12 @@ fun ExchangeRateCard(
 ) {
     val semantic = FinancistoTheme.semanticColors
     val dimens = FinancistoTheme.dimens
+    val bringIntoViewState = rememberImeBringIntoViewState()
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .imeBringIntoViewContainer(bringIntoViewState),
         shape = RoundedCornerShape(dimens.RadiusPill),
         color = semantic.heroSurface,
         border = BorderStroke(dimens.DefaultBorderWidth, semantic.heroBorder),
@@ -80,6 +83,7 @@ fun ExchangeRateCard(
                 toCode = toCode,
                 isFetchingRate = isFetchingRate,
                 enabled = enabled,
+                bringIntoViewState = bringIntoViewState,
                 onRateInputChange = onRateInputChange,
                 onSyncRateClick = onSyncRateClick,
                 onOpenRateCalculator = onOpenRateCalculator,
@@ -171,6 +175,7 @@ private fun RateInputBox(
     toCode: String,
     isFetchingRate: Boolean,
     enabled: Boolean,
+    bringIntoViewState: ImeBringIntoViewState,
     onRateInputChange: (String) -> Unit,
     onSyncRateClick: () -> Unit,
     onOpenRateCalculator: () -> Unit,
@@ -207,7 +212,9 @@ private fun RateInputBox(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .imeBringIntoViewTrigger(bringIntoViewState),
                 )
                 Text(
                     text = stringResource(R.string.tx_rate_pair_format, toCode, fromCode),

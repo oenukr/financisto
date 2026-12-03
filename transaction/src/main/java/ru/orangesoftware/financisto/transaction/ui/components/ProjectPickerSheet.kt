@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,11 +20,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -47,7 +44,6 @@ import ru.orangesoftware.financisto.transaction.R
 import ru.orangesoftware.financisto.transaction.model.ProjectOption
 import ru.orangesoftware.financisto.transaction.model.TransactionIds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectPickerSheet(
     projects: List<ProjectOption>,
@@ -59,9 +55,8 @@ fun ProjectPickerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
+    FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier,
     ) {
         ProjectPickerSheetContent(
@@ -107,7 +102,7 @@ fun ProjectPickerSheetContent(
         }
         LazyColumn(
             modifier = Modifier
-                .heightIn(max = 320.dp)
+                .weight(1f, fill = false)
                 .selectableGroup(),
         ) {
             item(key = TransactionIds.NO_PROJECT_ID) {

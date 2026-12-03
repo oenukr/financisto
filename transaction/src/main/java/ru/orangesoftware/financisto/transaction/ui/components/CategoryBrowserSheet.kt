@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,10 +15,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,7 +39,6 @@ import ru.orangesoftware.financisto.transaction.model.TransactionIds
 private const val CategoryBaseStartPaddingDp = 12
 private const val CategoryIndentStepDp = 14
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryBrowserSheet(
     categories: List<CategoryOption>,
@@ -52,9 +48,8 @@ fun CategoryBrowserSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
+    FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier,
     ) {
         CategoryBrowserSheetContent(
@@ -97,7 +92,7 @@ fun CategoryBrowserSheetContent(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
             item(key = TransactionIds.NO_CATEGORY_ID) {
                 CategoryRowItem(
                     title = stringResource(R.string.tx_placeholder_uncategorized),

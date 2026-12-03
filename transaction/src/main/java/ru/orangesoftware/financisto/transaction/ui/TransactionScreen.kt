@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -162,9 +163,7 @@ private fun ReadyTransactionContent(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        modifier = modifier
-            .fillMaxSize()
-            .imePadding(),
+        modifier = modifier.fillMaxSize(),
         topBar = { ReadyTopBar(state = state, onIntent = onIntent) },
         bottomBar = {
             TransactionBottomBar(
@@ -180,6 +179,7 @@ private fun ReadyTransactionContent(
                     onIntent(intent)
                 },
                 onSaveClick = { onIntent(TransactionIntent.SaveClicked) },
+                modifier = Modifier.imePadding(),
             )
         },
     ) { innerPadding ->
@@ -188,8 +188,9 @@ private fun ReadyTransactionContent(
             resolveReceiptPath = resolveReceiptPath,
             onIntent = onIntent,
             modifier = Modifier
+                .fillMaxSize()
                 .padding(innerPadding)
-                .fillMaxSize(),
+                .consumeWindowInsets(innerPadding),
         )
     }
 
