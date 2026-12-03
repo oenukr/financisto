@@ -202,17 +202,9 @@ class IntentSecurityHardeningTest : AbstractDbTest() {
         }
         val koin = GlobalContext.get()
         koin.loadModules(listOf(dispatcherOverride), allowOverride = true)
-        val koinDb = koin.get<DatabaseAdapter>()
-        val usd = CurrencyBuilder.withDb(koinDb)
-            .name("USD")
-            .title("Dollar")
-            .symbol("$")
-            .makeDefault()
-            .create()
-        val account = AccountBuilder.withDb(koinDb).title("Cash").currency(usd).create()
-        CurrencyCache.initialize(koinDb)
+        val accountId = createTestCashAccountId(koin.get())
 
-        val initialIntent = TransactionEntryRouter.createNewIntent(context, accountId = account.id)
+        val initialIntent = TransactionEntryRouter.createNewIntent(context, accountId = accountId)
         val controller = Robolectric.buildActivity(ComposeTransactionActivity::class.java, initialIntent).setup()
         try {
             val activity = controller.get()
@@ -223,14 +215,7 @@ class IntentSecurityHardeningTest : AbstractDbTest() {
             Snapshot.sendApplyNotifications()
             ShadowLooper.idleMainLooper()
 
-            val draft = TransactionDraft(
-                draftId = "security-test-draft",
-                mode = TransactionMode.EXPENSE,
-                amountMinor = 1000L,
-                fromAccountId = account.id,
-                note = "Coffee",
-                dateTimeMillis = 1_700_000_000_000L,
-            )
+            val draft = sampleAiDraft(accountId)
             controller.newIntent(TransactionEntryRouter.createAiDraftIntent(context, draft))
             Snapshot.sendApplyNotifications()
             ShadowLooper.idleMainLooper()
@@ -256,6 +241,27 @@ class IntentSecurityHardeningTest : AbstractDbTest() {
             koin.unloadModules(listOf(dispatcherOverride))
         }
     }
+
+    private fun createTestCashAccountId(koinDb: DatabaseAdapter): Long {
+        val usd = CurrencyBuilder.withDb(koinDb)
+            .name("USD")
+            .title("Dollar")
+            .symbol("$")
+            .makeDefault()
+            .create()
+        val account = AccountBuilder.withDb(koinDb).title("Cash").currency(usd).create()
+        CurrencyCache.initialize(koinDb)
+        return account.id
+    }
+
+    private fun sampleAiDraft(accountId: Long): TransactionDraft = TransactionDraft(
+        draftId = "security-test-draft",
+        mode = TransactionMode.EXPENSE,
+        amountMinor = 1000L,
+        fromAccountId = accountId,
+        note = "Coffee",
+        dateTimeMillis = 1_700_000_000_000L,
+    )
 
     private fun awaitReady(activity: ComposeTransactionActivity) {
         val deadline = System.currentTimeMillis() + 3_000L
