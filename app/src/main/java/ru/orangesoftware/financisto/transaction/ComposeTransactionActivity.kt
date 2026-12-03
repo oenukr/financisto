@@ -197,7 +197,7 @@ class ComposeTransactionActivity : ComponentActivity() {
         if (!isFinishing && (!shouldLockScreen() || PinProtection.isUnlocked())) {
             val deferred = deferredIncomingAiDraft
             deferredIncomingAiDraft = null
-            val currentDraftId = activeAiDraftId(viewModel.uiState.value, launchArgs)
+            val currentDraftId = activeAiDraftId(viewModel.uiState.value, viewModel.effectiveLaunchArgs)
             val draftToProcess = deferred ?: draftSessionStore.peekPendingAutoOpenDraft(currentDraftId)
             draftToProcess?.let(::handleIncomingAiDraft)
         }
@@ -214,7 +214,7 @@ class ComposeTransactionActivity : ComponentActivity() {
             uiState !is TransactionUiState.PinLockedMask &&
             !isFinishing
         if (pendingDraft != null && canSurface) {
-            val currentDraftId = activeAiDraftId(uiState, launchArgs)
+            val currentDraftId = activeAiDraftId(uiState, viewModel.effectiveLaunchArgs)
             val eligibleDraft = draftSessionStore.peekPendingAutoOpenDraft(currentDraftId)
                 ?.takeIf { it.draftId == pendingDraft.draftId }
             if (eligibleDraft != null) {
@@ -223,8 +223,9 @@ class ComposeTransactionActivity : ComponentActivity() {
         }
     }
 
-    private fun shouldLockScreen(): Boolean {
-        return when (launchArgs) {
+    @VisibleForTesting
+    internal fun shouldLockScreen(): Boolean {
+        return when (viewModel.effectiveLaunchArgs) {
             is TransactionLaunchArgs.Edit,
             is TransactionLaunchArgs.AiDraft -> MyPreferences.isPinProtected(this)
             is TransactionLaunchArgs.BlankNew -> MyPreferences.isPinProtectedNewTransaction(this)
@@ -248,7 +249,7 @@ class ComposeTransactionActivity : ComponentActivity() {
                     }
                 }
             }
-            else -> when (resolveIncomingDraftAction(incomingDraft.draftId, viewModel, launchArgs)) {
+            else -> when (resolveIncomingDraftAction(incomingDraft.draftId, viewModel, viewModel.effectiveLaunchArgs)) {
                 IncomingDraftResolution.ACKNOWLEDGE_CURRENT ->
                     draftSessionStore.clearPendingAutoOpenDraft(incomingDraft.draftId)
                 IncomingDraftResolution.PROMPT_USER -> {

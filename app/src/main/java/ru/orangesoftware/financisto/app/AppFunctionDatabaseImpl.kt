@@ -4,9 +4,9 @@ package ru.orangesoftware.financisto.app
 import android.app.PendingIntent
 import android.content.ContentResolver
 import android.database.sqlite.SQLiteException
-import android.media.ExifInterface
 import android.net.Uri
 import androidx.core.net.toUri
+import androidx.exifinterface.media.ExifInterface
 import ru.orangesoftware.financisto.appfunctions.AccountInfo
 import ru.orangesoftware.financisto.appfunctions.AppFunctionDatabase
 import ru.orangesoftware.financisto.appfunctions.AppFunctionTransactionDraft
@@ -224,33 +224,29 @@ class AppFunctionDatabaseImpl(
     }
 
     private fun openUriStream(uri: Uri): InputStream? {
-        val contentResolverStream = try {
-            db.context?.contentResolver?.openInputStream(uri)
-        } catch (e: IOException) {
-            Timber.d(e, "ContentResolver could not open URI: %s", uri)
+        val context = db.context
+        val isContentUri = uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)
+        val isOwnAuthority = context != null &&
+            uri.authority?.substringAfterLast('@').equals(context.packageName, ignoreCase = true)
+        return if (!isContentUri || isOwnAuthority) {
+            Timber.w("Rejected disallowed receipt URI scheme or authority: %s", uri)
             null
-        } catch (e: SecurityException) {
-            Timber.w(e, "No permission to open URI via ContentResolver: %s", uri)
-            null
-        } catch (e: UnsupportedOperationException) {
-            Timber.d(e, "ContentResolver unsupported for URI: %s", uri)
-            null
-        } catch (e: IllegalArgumentException) {
-            Timber.d(e, "ContentResolver rejected URI: %s", uri)
-            null
-        }
-        val path = uri.path
-        return contentResolverStream ?: if (
-            uri.scheme.equals(ContentResolver.SCHEME_FILE, ignoreCase = true) && !path.isNullOrBlank()
-        ) {
+        } else {
             try {
-                File(path).inputStream()
+                context?.contentResolver?.openInputStream(uri)
             } catch (e: IOException) {
-                Timber.w(e, "Failed to open file stream for path: %s", path)
+                Timber.d(e, "ContentResolver could not open URI: %s", uri)
+                null
+            } catch (e: SecurityException) {
+                Timber.w(e, "No permission to open URI via ContentResolver: %s", uri)
+                null
+            } catch (e: UnsupportedOperationException) {
+                Timber.d(e, "ContentResolver unsupported for URI: %s", uri)
+                null
+            } catch (e: IllegalArgumentException) {
+                Timber.d(e, "ContentResolver rejected URI: %s", uri)
                 null
             }
-        } else {
-            null
         }
     }
 

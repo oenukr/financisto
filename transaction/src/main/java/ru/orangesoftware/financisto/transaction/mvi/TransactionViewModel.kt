@@ -57,6 +57,9 @@ class TransactionViewModel(
     private var loadJob: Job? = null
     private var formGeneration: Long = 0L
 
+    val effectiveLaunchArgs: TransactionLaunchArgs
+        get() = currentLaunchArgs
+
     val currentEditorState: State<TransactionUiState>
         field = mutableStateOf<TransactionUiState>(TransactionUiState.Loading)
 

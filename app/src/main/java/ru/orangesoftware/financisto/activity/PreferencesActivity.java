@@ -9,10 +9,8 @@ import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.Intent.ShortcutIconResource;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.Preference;
@@ -20,6 +18,10 @@ import android.preference.Preference.OnPreferenceChangeListener;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceScreen;
 import android.widget.Toast;
+
+import androidx.core.content.pm.ShortcutInfoCompat;
+import androidx.core.content.pm.ShortcutManagerCompat;
+import androidx.core.graphics.drawable.IconCompat;
 
 import com.google.android.gms.common.AccountPicker;
 
@@ -64,12 +66,12 @@ public class PreferencesActivity extends PreferenceActivity {
         });
         Preference pNewTransactionShortcut = preferenceScreen.findPreference("shortcut_new_transaction");
         pNewTransactionShortcut.setOnPreferenceClickListener(arg0 -> {
-            addShortcut(".activity.TransactionActivity", R.string.transaction, R.drawable.icon_transaction);
+            addShortcut("new_transaction", TransactionActivity.class, R.string.transaction, R.drawable.icon_transaction);
             return true;
         });
         Preference pNewTransferShortcut = preferenceScreen.findPreference("shortcut_new_transfer");
         pNewTransferShortcut.setOnPreferenceClickListener(arg0 -> {
-            addShortcut(".activity.TransferActivity", R.string.transfer, R.drawable.icon_transfer);
+            addShortcut("new_transfer", TransferActivity.class, R.string.transfer, R.drawable.icon_transfer);
             return true;
         });
         Preference pDatabaseBackupFolder = preferenceScreen.findPreference("database_backup_folder");
@@ -208,23 +210,19 @@ public class PreferencesActivity extends PreferenceActivity {
         }
     }
 
-    private void addShortcut(String activity, int nameId, int iconId) {
-        Intent intent = createShortcutIntent(activity, getString(nameId), Intent.ShortcutIconResource.fromContext(this, iconId),
-                "com.android.launcher.action.INSTALL_SHORTCUT");
-        sendBroadcast(intent);
-    }
-
-    private Intent createShortcutIntent(String activity, String shortcutName, ShortcutIconResource shortcutIcon, String action) {
-        Intent shortcutIntent = new Intent();
-        shortcutIntent.setComponent(new ComponentName(this.getPackageName(), activity));
-        shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        Intent intent = new Intent();
-        intent.putExtra(Intent.EXTRA_SHORTCUT_INTENT, shortcutIntent);
-        intent.putExtra(Intent.EXTRA_SHORTCUT_NAME, shortcutName);
-        intent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE, shortcutIcon);
-        intent.setAction(action);
-        return intent;
+    private void addShortcut(String shortcutId, Class<?> activityClass, int nameId, int iconId) {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            return;
+        }
+        Intent shortcutIntent = new Intent(this, activityClass);
+        shortcutIntent.setAction(Intent.ACTION_VIEW);
+        shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        ShortcutInfoCompat shortcutInfo = new ShortcutInfoCompat.Builder(this, shortcutId)
+                .setShortLabel(getString(nameId))
+                .setIcon(IconCompat.createWithResource(this, iconId))
+                .setIntent(shortcutIntent)
+                .build();
+        ShortcutManagerCompat.requestPinShortcut(this, shortcutInfo, null);
     }
 
     Dropbox dropbox = new Dropbox(this);

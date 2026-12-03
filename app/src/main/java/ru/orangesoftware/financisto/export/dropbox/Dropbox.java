@@ -7,7 +7,6 @@ import android.content.Context;
 import com.dropbox.core.DbxException;
 import com.dropbox.core.DbxRequestConfig;
 import com.dropbox.core.android.Auth;
-
 import com.dropbox.core.util.IOUtil;
 import com.dropbox.core.v2.DbxClientV2;
 import com.dropbox.core.v2.files.FileMetadata;
@@ -27,6 +26,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import ru.orangesoftware.financisto.BuildConfig;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.app.DependenciesHolder;
 import ru.orangesoftware.financisto.export.ImportExportException;
@@ -37,7 +37,7 @@ public class Dropbox {
 
     private final Logger logger = new DependenciesHolder().getLogger();
 
-    private static final String APP_KEY = "INSERT_APP_KEY_HERE";
+    private static final String APP_KEY = BuildConfig.DROPBOX_APP_KEY;
 
     private final Context context;
 
@@ -51,6 +51,10 @@ public class Dropbox {
     }
 
     public void startAuth() {
+        if (APP_KEY == null || APP_KEY.isEmpty()) {
+            logger.w("Dropbox app key is not configured; skipping OAuth");
+            return;
+        }
         startedAuth = true;
         Auth.startOAuth2Authentication(context, APP_KEY);
     }

@@ -5,6 +5,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import androidx.annotation.Nullable;
 
@@ -175,6 +176,7 @@ public class RecurrenceScheduler {
             Date scheduleTime = transaction.nextDateTime;
             AlarmManager service = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
             if (service != null) {
+                cancelLegacyMutablePendingIntent(context, service, transaction.id);
                 PendingIntent pendingIntent = createPendingIntentForScheduledAlarm(context, transaction.id);
                 service.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, scheduleTime.getTime(), pendingIntent);
                 logger.i("Scheduling alarm for " + transaction.id + " at " + scheduleTime);
@@ -201,15 +203,53 @@ public class RecurrenceScheduler {
     public void cancelPendingIntentForSchedule(Context context, long transactionId) {
         logger.i("Cancelling pending alarm for "+transactionId);
         AlarmManager service = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
-        PendingIntent intent = createPendingIntentForScheduledAlarm(context, transactionId);
-        service.cancel(intent);
+        if (service == null) {
+            return;
+        }
+        cancelLegacyMutablePendingIntent(context, service, transactionId);
+        PendingIntent intent = PendingIntent.getBroadcast(
+                context,
+                (int) transactionId,
+                createScheduledAlarmIntent(context, transactionId),
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
+        );
+        if (intent != null) {
+            service.cancel(intent);
+            intent.cancel();
+        }
     }
 
-    private PendingIntent createPendingIntentForScheduledAlarm(Context context, long transactionId) {
+    private void cancelLegacyMutablePendingIntent(Context context, AlarmManager service, long transactionId) {
+        int legacyFlags = PendingIntent.FLAG_NO_CREATE;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            legacyFlags |= PendingIntent.FLAG_MUTABLE;
+        }
+        PendingIntent legacyIntent = PendingIntent.getBroadcast(
+                context,
+                (int) transactionId,
+                createScheduledAlarmIntent(context, transactionId),
+                legacyFlags
+        );
+        if (legacyIntent != null) {
+            service.cancel(legacyIntent);
+            legacyIntent.cancel();
+        }
+    }
+
+    private Intent createScheduledAlarmIntent(Context context, long transactionId) {
         Intent intent = new Intent("ru.orangesoftware.financisto.SCHEDULED_ALARM");
         intent.setClass(context, ScheduledAlarmReceiver.class);
         intent.putExtra(SCHEDULED_TRANSACTION_ID, transactionId);
-        return PendingIntent.getBroadcast(context, (int)transactionId, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        return intent;
+    }
+
+    private PendingIntent createPendingIntentForScheduledAlarm(Context context, long transactionId) {
+        return PendingIntent.getBroadcast(
+                context,
+                (int) transactionId,
+                createScheduledAlarmIntent(context, transactionId),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
     }
 
     /**

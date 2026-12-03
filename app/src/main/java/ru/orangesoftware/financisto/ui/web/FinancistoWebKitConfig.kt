@@ -30,6 +30,8 @@ object FinancistoWebKitConfig {
     private const val FINANCISTO_WWW_HOST: String = "www.financisto.com"
     private const val SCHEME_HTTP: String = "http"
     private const val SCHEME_HTTPS: String = "https"
+    private const val SCHEME_MAILTO: String = "mailto"
+    private val ALLOWED_EXTERNAL_SCHEMES: Set<String> = setOf(SCHEME_HTTPS, SCHEME_HTTP, SCHEME_MAILTO)
 
     private val destroyedWebViews = WeakHashMap<WebView, Boolean>()
 
@@ -94,17 +96,27 @@ object FinancistoWebKitConfig {
         context: Context,
         uri: Uri,
     ): Boolean {
-        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
-            if (context !is Activity) {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        }
-        return try {
-            context.startActivity(intent)
-            true
-        } catch (ex: ActivityNotFoundException) {
-            Timber.w(ex, "No activity found to open external URI: %s", uri)
+        val scheme = uri.scheme?.lowercase(Locale.ROOT)
+        return if (scheme !in ALLOWED_EXTERNAL_SCHEMES) {
+            Timber.w("Blocked external URI with disallowed scheme: %s", scheme)
             false
+        } else {
+            val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+                if (context !is Activity) {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            }
+            try {
+                context.startActivity(intent)
+                true
+            } catch (ex: ActivityNotFoundException) {
+                Timber.w(ex, "No activity found to open external URI: %s", uri)
+                false
+            } catch (ex: SecurityException) {
+                Timber.w(ex, "Security error opening external URI: %s", uri)
+                false
+            }
         }
     }
 

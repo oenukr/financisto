@@ -401,7 +401,10 @@ public abstract class AbstractTransactionActivity extends AbstractActivity imple
 
     @Override
     protected boolean shouldLock() {
-        return MyPreferences.isPinProtectedNewTransaction(this);
+        Intent currentIntent = getIntent();
+        boolean isEdit = (transaction != null && transaction.id > 0)
+                || (currentIntent != null && currentIntent.getLongExtra(TRAN_ID_EXTRA, -1) > 0);
+        return isEdit ? MyPreferences.isPinProtected(this) : MyPreferences.isPinProtectedNewTransaction(this);
     }
 
     protected void createCommonNodes(LinearLayout layout) {
