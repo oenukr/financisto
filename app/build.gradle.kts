@@ -1,4 +1,6 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import java.io.StringReader
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -25,6 +27,25 @@ android {
         versionCode = 122
         versionName = "1.8.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val localDropboxAppKey = providers.fileContents(
+            rootProject.layout.projectDirectory.file("local.properties")
+        ).asText.orNull?.let { content ->
+            Properties().apply { load(StringReader(content)) }.getProperty("dropboxAppKey")
+        }
+        val rawDropboxAppKey = (
+            providers.gradleProperty("dropboxAppKey").orNull
+                ?: providers.environmentVariable("DROPBOX_APP_KEY").orNull
+                ?: localDropboxAppKey
+            )
+            ?.trim()
+            .orEmpty()
+        val dropboxAppKey = if (rawDropboxAppKey.matches(Regex("^[A-Za-z0-9_-]+$"))) rawDropboxAppKey else ""
+        val dropboxConfigured = dropboxAppKey.isNotEmpty()
+        buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
+        manifestPlaceholders["dropboxAuthEnabled"] = dropboxConfigured.toString()
+        manifestPlaceholders["dropboxAuthExported"] = dropboxConfigured.toString()
+        manifestPlaceholders["dropboxAuthScheme"] = if (dropboxConfigured) "db-$dropboxAppKey" else "db-disabled"
     }
 
     buildTypes {

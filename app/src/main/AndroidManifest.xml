@@ -530,12 +530,11 @@
         <activity
             android:name="com.dropbox.core.android.AuthActivity"
             android:configChanges="orientation|keyboard"
-            android:exported="true"
+            android:enabled="${dropboxAuthEnabled}"
+            android:exported="${dropboxAuthExported}"
             android:launchMode="singleTask">
             <intent-filter>
-
-                <!-- Change this to be db- followed by your app key -->
-                <data android:scheme="db-INSERT-APP-KEY-HERE" />
+                <data android:scheme="${dropboxAuthScheme}" />
 
                 <action android:name="android.intent.action.VIEW" />
 
