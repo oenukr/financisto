@@ -15,23 +15,17 @@ internal fun filterAndRankCategories(
     limit: Int? = null,
 ): List<CategoryOption> {
     val needle = query.trim()
-    val result = if (needle.isEmpty()) {
-        if (preferredIncomeMode != null) {
-            categories.filter { it.isIncome == preferredIncomeMode }.ifEmpty { categories }
-        } else {
-            categories
-        }
+    val eligible = if (preferredIncomeMode != null) {
+        categories.filter { it.isIncome == preferredIncomeMode }.ifEmpty { categories }
     } else {
         categories
+    }
+    val result = if (needle.isEmpty()) {
+        eligible
+    } else {
+        eligible
             .mapNotNull { cat -> categoryMatchTier(cat, needle)?.let { tier -> cat to tier } }
-            .sortedWith(
-                compareBy(
-                    { (cat, _) ->
-                        if (preferredIncomeMode == null || cat.isIncome == preferredIncomeMode) 0 else 1
-                    },
-                    { (_, tier) -> tier },
-                ),
-            )
+            .sortedBy { (_, tier) -> tier }
             .map { (cat, _) -> cat }
     }
     return if (limit != null) result.take(limit) else result
@@ -53,6 +47,6 @@ internal fun resolveQuickSelectCategoryId(
     return when {
         needle.isEmpty() -> null
         matches.size == 1 -> matches.first().id
-        else -> matches.firstOrNull { it.title.equals(needle, ignoreCase = true) }?.id
+        else -> matches.filter { it.title.equals(needle, ignoreCase = true) }.singleOrNull()?.id
     }
 }

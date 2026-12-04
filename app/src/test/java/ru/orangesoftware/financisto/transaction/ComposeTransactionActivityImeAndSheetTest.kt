@@ -17,7 +17,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -114,22 +113,26 @@ class ComposeTransactionActivityImeAndSheetTest : AbstractDbTest() {
     }
 
     private fun verifySheetsAndBrowserQuery(activity: ComposeTransactionActivity) {
-        val sheetIntents = listOf(
-            TransactionIntent.OpenCategoryBrowser(initialQuery = "Food"),
-            TransactionIntent.OpenNewSplitEditor,
-            TransactionIntent.OpenProjectPicker(),
+        val cases: List<Pair<TransactionIntent, (ActiveSheet?) -> Unit>> = listOf(
+            TransactionIntent.OpenCategoryBrowser(initialQuery = "Food") to { sheet ->
+                assertTrue("Expected CategoryBrowser, got $sheet", sheet is ActiveSheet.CategoryBrowser)
+                assertEquals("Food", (sheet as ActiveSheet.CategoryBrowser).initialQuery)
+            },
+            TransactionIntent.OpenNewSplitEditor to { sheet ->
+                assertTrue("Expected SplitItemEditor, got $sheet", sheet is ActiveSheet.SplitItemEditor)
+            },
+            TransactionIntent.OpenProjectPicker() to { sheet ->
+                assertTrue("Expected ProjectPicker, got $sheet", sheet is ActiveSheet.ProjectPicker)
+            },
         )
-        sheetIntents.forEach { intent ->
+        cases.forEach { (intent, assertSheet) ->
             activity.viewModel.onIntent(intent)
             repeat(3) {
                 Snapshot.sendApplyNotifications()
                 ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
             }
             val ready = activity.viewModel.uiState.value as TransactionUiState.Ready
-            assertNotNull(ready.activeSheet)
-            if (ready.activeSheet is ActiveSheet.CategoryBrowser) {
-                assertEquals("Food", (ready.activeSheet as ActiveSheet.CategoryBrowser).initialQuery)
-            }
+            assertSheet(ready.activeSheet)
             activity.viewModel.onIntent(TransactionIntent.DismissSheet)
             repeat(2) {
                 Snapshot.sendApplyNotifications()
