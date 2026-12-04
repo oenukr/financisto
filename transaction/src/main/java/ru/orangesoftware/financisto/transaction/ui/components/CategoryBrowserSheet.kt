@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.orangesoftware.financisto.core.designsystem.theme.FinancistoTheme
@@ -47,9 +49,11 @@ fun CategoryBrowserSheet(
     onCreateCategory: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    initialQuery: String = "",
 ) {
     FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
+        expandToFillHeightWhenImeActive = true,
         modifier = modifier,
     ) {
         CategoryBrowserSheetContent(
@@ -57,6 +61,7 @@ fun CategoryBrowserSheet(
             selectedCategoryId = selectedCategoryId,
             onSelect = onSelect,
             onCreateCategory = onCreateCategory,
+            initialQuery = initialQuery,
         )
     }
 }
@@ -68,51 +73,91 @@ fun CategoryBrowserSheetContent(
     onSelect: (Long) -> Unit,
     onCreateCategory: () -> Unit,
     modifier: Modifier = Modifier,
+    initialQuery: String = "",
 ) {
-    val queryState = rememberTextFieldState()
+    val queryState = rememberTextFieldState(initialText = initialQuery)
     val filtered by remember(categories) {
         derivedStateOf {
-            val needle = queryState.text.toString().trim().lowercase()
-            if (needle.isEmpty()) {
-                categories
-            } else {
-                categories.filter {
-                    it.title.lowercase().contains(needle) || it.fullPath.lowercase().contains(needle)
-                }
-            }
+            filterAndRankCategories(
+                categories = categories,
+                query = queryState.text.toString(),
+                preferredIncomeMode = null,
+            )
         }
     }
+    val runDismissingIme = rememberImeDismissRunner()
+    val selectAndDismissIme: (Long) -> Unit = { id -> runDismissingIme { onSelect(id) } }
+    val queryText = queryState.text.toString()
+    val uncategorizedLabel = stringResource(R.string.tx_placeholder_uncategorized)
+    val showUncategorized = queryText.isBlank() || uncategorizedLabel.contains(queryText.trim(), ignoreCase = true)
 
     Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         CategoryBrowserHeaderRow(onCreateCategory = onCreateCategory)
         OutlinedTextField(
             state = queryState,
             lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            onKeyboardAction = {
+                resolveQuickSelectCategoryId(queryText, filtered)?.let(selectAndDismissIme) ?: runDismissingIme {}
+            },
             placeholder = { Text(stringResource(R.string.tx_placeholder_search_categories)) },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+        CategoryBrowserResultsList(
+            filtered = filtered,
+            selectedCategoryId = selectedCategoryId,
+            showUncategorized = showUncategorized,
+            isQueryBlank = queryText.isBlank(),
+            uncategorizedLabel = uncategorizedLabel,
+            onSelect = selectAndDismissIme,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun CategoryBrowserResultsList(
+    filtered: List<CategoryOption>,
+    selectedCategoryId: Long,
+    showUncategorized: Boolean,
+    isQueryBlank: Boolean,
+    uncategorizedLabel: String,
+    onSelect: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier = modifier) {
+        if (showUncategorized) {
             item(key = TransactionIds.NO_CATEGORY_ID) {
                 CategoryRowItem(
-                    title = stringResource(R.string.tx_placeholder_uncategorized),
+                    title = uncategorizedLabel,
                     path = "",
                     indentLevel = 0,
                     selected = selectedCategoryId == TransactionIds.NO_CATEGORY_ID,
                     onClick = { onSelect(TransactionIds.NO_CATEGORY_ID) },
                 )
             }
-            items(filtered, key = { it.id }) { cat ->
-                CategoryRowItem(
-                    title = cat.title,
-                    path = cat.fullPath,
-                    indentLevel = if (queryState.text.isBlank()) cat.level else 0,
-                    selected = cat.id == selectedCategoryId,
-                    onClick = { onSelect(cat.id) },
+        }
+        items(filtered, key = { it.id }) { cat ->
+            CategoryRowItem(
+                title = cat.title,
+                path = cat.fullPath,
+                indentLevel = if (isQueryBlank) cat.level else 0,
+                selected = cat.id == selectedCategoryId,
+                onClick = { onSelect(cat.id) },
+            )
+        }
+        if (!showUncategorized && filtered.isEmpty()) {
+            item(key = "empty_categories") {
+                Text(
+                    text = stringResource(R.string.tx_empty_matching_categories),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
                 )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

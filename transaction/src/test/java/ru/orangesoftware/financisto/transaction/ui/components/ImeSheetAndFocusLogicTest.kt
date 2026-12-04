@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ru.orangesoftware.financisto.transaction.model.CategoryOption
 
 @OptIn(ExperimentalMaterial3Api::class)
 class ImeSheetAndFocusLogicTest {
@@ -214,5 +215,83 @@ class ImeSheetAndFocusLogicTest {
                 isInspectionMode = true,
             ),
         )
+    }
+
+    @Test
+    fun shouldFillSheetHeightReturnsTrueOnlyWhenEnabledAndExpandedForIme() {
+        assertFalse(shouldFillSheetHeight(expandToFillHeightWhenImeActive = false, hasExpandedForIme = false))
+        assertFalse(shouldFillSheetHeight(expandToFillHeightWhenImeActive = false, hasExpandedForIme = true))
+        assertFalse(shouldFillSheetHeight(expandToFillHeightWhenImeActive = true, hasExpandedForIme = false))
+        assertTrue(shouldFillSheetHeight(expandToFillHeightWhenImeActive = true, hasExpandedForIme = true))
+    }
+
+    @Test
+    fun filterAndRankCategoriesPrioritizesModeAndMatchSpecificityWithFallback() {
+        val sample = listOf(
+            CategoryOption(
+                id = 1L,
+                parentId = 0L,
+                title = "Superfood",
+                fullPath = "Health > Superfood",
+                level = 1,
+                isIncome = false,
+            ),
+            CategoryOption(
+                id = 2L,
+                parentId = 0L,
+                title = "Foodstuff",
+                fullPath = "Home > Foodstuff",
+                level = 1,
+                isIncome = false,
+            ),
+            CategoryOption(id = 3L, parentId = 0L, title = "Food", fullPath = "Food", level = 0, isIncome = false),
+            CategoryOption(
+                id = 4L,
+                parentId = 3L,
+                title = "Groceries",
+                fullPath = "Food > Groceries",
+                level = 1,
+                isIncome = false,
+            ),
+            CategoryOption(
+                id = 5L,
+                parentId = 0L,
+                title = "Salary",
+                fullPath = "Income > Salary",
+                level = 1,
+                isIncome = true,
+            ),
+        )
+
+        val blankExpense = filterAndRankCategories(sample, query = "", preferredIncomeMode = false, limit = 2)
+        assertEquals(listOf(1L, 2L), blankExpense.map { it.id })
+
+        val ranked = filterAndRankCategories(sample, query = "food", preferredIncomeMode = false)
+        assertEquals(listOf(3L, 2L, 1L, 4L), ranked.map { it.id })
+
+        val crossMode = filterAndRankCategories(sample, query = "sal", preferredIncomeMode = false)
+        assertEquals(listOf(5L), crossMode.map { it.id })
+
+        val emptyMatch = filterAndRankCategories(sample, query = "xyz", preferredIncomeMode = false)
+        assertTrue(emptyMatch.isEmpty())
+    }
+
+    @Test
+    fun resolveQuickSelectCategoryIdHandlesBlankSingleAndExactMatches() {
+        val cats = listOf(
+            CategoryOption(id = 10L, parentId = 0L, title = "Food", fullPath = "Food", level = 0, isIncome = false),
+            CategoryOption(
+                id = 11L,
+                parentId = 10L,
+                title = "Food Court",
+                fullPath = "Food > Food Court",
+                level = 1,
+                isIncome = false,
+            ),
+        )
+        assertNull(resolveQuickSelectCategoryId("  ", cats))
+        assertEquals(10L, resolveQuickSelectCategoryId("food", cats))
+        assertEquals(11L, resolveQuickSelectCategoryId("court", listOf(cats[1])))
+        assertNull(resolveQuickSelectCategoryId("foo", cats))
     }
 }

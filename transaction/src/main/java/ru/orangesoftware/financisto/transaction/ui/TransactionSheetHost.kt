@@ -220,6 +220,7 @@ private fun CategoryBrowserSheetHost(
         },
         onCreateCategory = { onIntent(TransactionIntent.OpenExternalCategoryCreator) },
         onDismiss = onDismiss,
+        initialQuery = sheet.initialQuery,
     )
 }
 

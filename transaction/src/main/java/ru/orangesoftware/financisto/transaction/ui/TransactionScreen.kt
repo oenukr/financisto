@@ -440,7 +440,7 @@ private fun TransactionCategoryCardSlot(
             onToggleExpand = { onIntent(TransactionIntent.ToggleInlineField(ExpandedInlineField.CATEGORY)) },
             onSelectCategory = { onIntent(TransactionIntent.SelectCategory(it)) },
             onClearCategory = { onIntent(TransactionIntent.ClearCategory) },
-            onBrowseAllClick = { onIntent(TransactionIntent.OpenCategoryBrowser()) },
+            onBrowseAllClick = { query -> onIntent(TransactionIntent.OpenCategoryBrowser(initialQuery = query)) },
             onCreateCategoryClick = { onIntent(TransactionIntent.OpenExternalCategoryCreator) },
             onEnableSplitClick = { onIntent(TransactionIntent.ToggleSplitMode) },
             enabled = isEditable,

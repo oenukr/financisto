@@ -93,42 +93,51 @@ class ComposeTransactionActivityImeAndSheetTest : AbstractDbTest() {
                 val softInputMode = activity.window.attributes.softInputMode and
                     WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
                 assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, softInputMode)
-
-                listOf(ExpandedInlineField.PAYEE, ExpandedInlineField.LOCATION).forEach { field ->
-                    activity.viewModel.onIntent(TransactionIntent.ToggleInlineField(field))
-                    repeat(3) {
-                        Snapshot.sendApplyNotifications()
-                        ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
-                    }
-                    val ready = activity.viewModel.uiState.value as TransactionUiState.Ready
-                    assertEquals(field, ready.expandedField)
-                }
-
-                val sheetIntents = listOf(
-                    TransactionIntent.OpenCategoryBrowser(),
-                    TransactionIntent.OpenNewSplitEditor,
-                    TransactionIntent.OpenProjectPicker(),
-                )
-                sheetIntents.forEach { intent ->
-                    activity.viewModel.onIntent(intent)
-                    repeat(3) {
-                        Snapshot.sendApplyNotifications()
-                        ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
-                    }
-                    val ready = activity.viewModel.uiState.value as TransactionUiState.Ready
-                    assertNotNull(ready.activeSheet)
-                    activity.viewModel.onIntent(TransactionIntent.DismissSheet)
-                    repeat(2) {
-                        Snapshot.sendApplyNotifications()
-                        ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
-                    }
-                    val dismissed = activity.viewModel.uiState.value as TransactionUiState.Ready
-                    assertNull(dismissed.activeSheet)
-                    assertFalse(dismissed.activeSheet is ActiveSheet.CategoryBrowser)
-                }
+                verifyInlineFields(activity)
+                verifySheetsAndBrowserQuery(activity)
             } finally {
                 controller.destroy()
             }
+        }
+    }
+
+    private fun verifyInlineFields(activity: ComposeTransactionActivity) {
+        listOf(ExpandedInlineField.PAYEE, ExpandedInlineField.CATEGORY, ExpandedInlineField.LOCATION).forEach { field ->
+            activity.viewModel.onIntent(TransactionIntent.ToggleInlineField(field))
+            repeat(3) {
+                Snapshot.sendApplyNotifications()
+                ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
+            }
+            val ready = activity.viewModel.uiState.value as TransactionUiState.Ready
+            assertEquals(field, ready.expandedField)
+        }
+    }
+
+    private fun verifySheetsAndBrowserQuery(activity: ComposeTransactionActivity) {
+        val sheetIntents = listOf(
+            TransactionIntent.OpenCategoryBrowser(initialQuery = "Food"),
+            TransactionIntent.OpenNewSplitEditor,
+            TransactionIntent.OpenProjectPicker(),
+        )
+        sheetIntents.forEach { intent ->
+            activity.viewModel.onIntent(intent)
+            repeat(3) {
+                Snapshot.sendApplyNotifications()
+                ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
+            }
+            val ready = activity.viewModel.uiState.value as TransactionUiState.Ready
+            assertNotNull(ready.activeSheet)
+            if (ready.activeSheet is ActiveSheet.CategoryBrowser) {
+                assertEquals("Food", (ready.activeSheet as ActiveSheet.CategoryBrowser).initialQuery)
+            }
+            activity.viewModel.onIntent(TransactionIntent.DismissSheet)
+            repeat(2) {
+                Snapshot.sendApplyNotifications()
+                ShadowLooper.idleMainLooper(32, TimeUnit.MILLISECONDS)
+            }
+            val dismissed = activity.viewModel.uiState.value as TransactionUiState.Ready
+            assertNull(dismissed.activeSheet)
+            assertFalse(dismissed.activeSheet is ActiveSheet.CategoryBrowser)
         }
     }
 

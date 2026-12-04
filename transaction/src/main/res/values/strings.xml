@@ -87,6 +87,8 @@
 
     <!-- Category & split cards -->
     <string name="tx_label_category">Category</string>
+    <string name="tx_label_category_search">Category (Incremental search)</string>
+    <string name="tx_empty_matching_categories">No matching categories</string>
     <string name="tx_placeholder_uncategorized">Uncategorized</string>
     <string name="tx_cd_clear_category">Clear category</string>
     <string name="tx_cd_split_transaction">Split transaction</string>

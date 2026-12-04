@@ -21,7 +21,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -155,4 +157,18 @@ internal fun rememberAutoFocusOnExpandRequester(
     }
 
     return focusRequester
+}
+
+@Composable
+internal fun rememberImeDismissRunner(): (() -> Unit) -> Unit {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    return remember(focusManager, keyboardController) {
+        val runner: (() -> Unit) -> Unit = { action ->
+            focusManager.clearFocus()
+            keyboardController?.hide()
+            action()
+        }
+        runner
+    }
 }

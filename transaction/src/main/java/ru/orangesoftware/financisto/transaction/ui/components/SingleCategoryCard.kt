@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.ArrowDropUp
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -33,12 +35,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -47,6 +56,15 @@ import ru.orangesoftware.financisto.transaction.R
 import ru.orangesoftware.financisto.transaction.model.CategoryOption
 
 private const val MaxCategorySuggestions = 4
+private const val MaxCategorySearchSuggestions = 5
+
+private class CategoryHeaderInput(
+    val query: String,
+    val bringIntoViewState: ImeBringIntoViewState,
+    val focusRequester: FocusRequester,
+    val onQueryChanged: (String) -> Unit,
+    val onKeyboardDone: () -> Unit,
+)
 
 @Composable
 fun SingleCategoryCard(
@@ -58,40 +76,58 @@ fun SingleCategoryCard(
     onToggleExpand: () -> Unit,
     onSelectCategory: (Long) -> Unit,
     onClearCategory: () -> Unit,
-    onBrowseAllClick: () -> Unit,
+    onBrowseAllClick: (String) -> Unit,
     onCreateCategoryClick: () -> Unit,
     onEnableSplitClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val selected = remember(categories, selectedCategoryId) {
-        categories.firstOrNull { it.id == selectedCategoryId }
+    var query by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(isExpanded) { if (!isExpanded) query = "" }
+    val selected = remember(categories, selectedCategoryId) { categories.firstOrNull { it.id == selectedCategoryId } }
+    val suggestions = remember(categories, query, isIncomeMode) {
+        val limit = if (query.isBlank()) MaxCategorySuggestions else MaxCategorySearchSuggestions
+        filterAndRankCategories(categories, query, isIncomeMode, limit)
     }
-    val suggestions = remember(categories, isIncomeMode) {
-        categories.filter { it.isIncome == isIncomeMode }
-            .ifEmpty { categories }
-            .take(MaxCategorySuggestions)
+    val bringIntoViewState = rememberImeBringIntoViewState()
+    val focusRequester = rememberAutoFocusOnExpandRequester(isExpanded = isExpanded, enabled = enabled)
+    val runDismissingIme = rememberImeDismissRunner()
+    val selectCategory: (Long) -> Unit = { id ->
+        runDismissingIme {
+            query = ""
+            onSelectCategory(id)
+        }
     }
-
-    FormFieldCardSurface(isActive = isExpanded, modifier = modifier) {
+    val headerInput = CategoryHeaderInput(
+        query = query,
+        bringIntoViewState = bringIntoViewState,
+        focusRequester = focusRequester,
+        onQueryChanged = { query = it },
+        onKeyboardDone = {
+            resolveQuickSelectCategoryId(query, suggestions)?.let(selectCategory) ?: runDismissingIme {}
+        },
+    )
+    FormFieldCardSurface(isActive = isExpanded, modifier = modifier.imeBringIntoViewContainer(bringIntoViewState)) {
         SingleCategoryHeaderRow(
             selected = selected,
+            headerInput = headerInput,
             isExpanded = isExpanded,
             allowSplit = allowSplit,
             enabled = enabled,
             onToggleExpand = onToggleExpand,
-            onClearCategory = onClearCategory,
+            onClearAction = { if (query.isNotEmpty()) query = "" else onClearCategory() },
             onEnableSplitClick = onEnableSplitClick,
         )
         CapturedAnimatedVisibility(visible = isExpanded) {
             Column {
                 SingleCategoryExpandedPanel(
                     suggestions = suggestions,
+                    query = query,
                     selectedCategoryId = selectedCategoryId,
                     allowSplit = allowSplit,
                     enabled = enabled,
-                    onSelectCategory = onSelectCategory,
-                    onBrowseAllClick = onBrowseAllClick,
+                    onSelectCategory = selectCategory,
+                    onBrowseAllClick = { runDismissingIme { onBrowseAllClick(query.trim()) } },
                     onCreateCategoryClick = onCreateCategoryClick,
                     onEnableSplitClick = onEnableSplitClick,
                 )
@@ -103,20 +139,27 @@ fun SingleCategoryCard(
 @Composable
 private fun SingleCategoryHeaderRow(
     selected: CategoryOption?,
+    headerInput: CategoryHeaderInput,
     isExpanded: Boolean,
     allowSplit: Boolean,
     enabled: Boolean,
     onToggleExpand: () -> Unit,
-    onClearCategory: () -> Unit,
+    onClearAction: () -> Unit,
     onEnableSplitClick: () -> Unit,
 ) {
-    val breadcrumb = selected?.fullPath?.substringBeforeLast(" > ", "")?.takeIf { it.isNotEmpty() }
-
+    val semantic = FinancistoTheme.semanticColors
+    val headerClick: () -> Unit = {
+        if (isExpanded) {
+            headerInput.focusRequester.requestFocus()
+        } else {
+            onToggleExpand()
+        }
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(FinancistoTheme.dimens.RadiusTile))
-            .clickable(enabled = enabled, onClick = onToggleExpand),
+            .clickable(enabled = enabled, onClick = headerClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -126,40 +169,25 @@ private fun SingleCategoryHeaderRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             LeadingIconTile(icon = Icons.Rounded.Category, isActive = isExpanded)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.tx_label_category),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
-                )
-                if (!breadcrumb.isNullOrEmpty()) {
-                    Text(
-                        text = breadcrumb.replace(" > ", " › "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Text(
-                    text = selected?.title ?: stringResource(R.string.tx_placeholder_uncategorized),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (selected != null) FontWeight.Bold else FontWeight.Normal,
-                    color = if (selected != null) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            SingleCategoryHeaderContent(
+                selected = selected,
+                query = headerInput.query,
+                isExpanded = isExpanded,
+                enabled = enabled,
+                bringIntoViewState = headerInput.bringIntoViewState,
+                focusRequester = headerInput.focusRequester,
+                labelColor = if (isExpanded) semantic.activeBorder else MaterialTheme.colorScheme.outline,
+                onQueryChanged = headerInput.onQueryChanged,
+                onKeyboardDone = headerInput.onKeyboardDone,
+                modifier = Modifier.weight(1f),
+            )
         }
         SingleCategoryHeaderActions(
-            hasSelection = selected != null,
+            showClear = selected != null || headerInput.query.isNotEmpty(),
+            isExpanded = isExpanded,
             allowSplit = allowSplit,
             enabled = enabled,
-            onClearCategory = onClearCategory,
+            onClearAction = onClearAction,
             onEnableSplitClick = onEnableSplitClick,
             onToggleExpand = onToggleExpand,
         )
@@ -167,18 +195,74 @@ private fun SingleCategoryHeaderRow(
 }
 
 @Composable
+private fun SingleCategoryHeaderContent(
+    selected: CategoryOption?,
+    query: String,
+    isExpanded: Boolean,
+    enabled: Boolean,
+    bringIntoViewState: ImeBringIntoViewState,
+    focusRequester: FocusRequester,
+    labelColor: androidx.compose.ui.graphics.Color,
+    onQueryChanged: (String) -> Unit,
+    onKeyboardDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val breadcrumb = selected?.fullPath?.substringBeforeLast(" > ", "")?.takeIf { it.isNotEmpty() }
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(if (isExpanded) R.string.tx_label_category_search else R.string.tx_label_category),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (isExpanded) FontWeight.SemiBold else FontWeight.Medium,
+            color = labelColor,
+        )
+        if (isExpanded) {
+            InlineSearchInputField(
+                value = query,
+                placeholder = stringResource(R.string.tx_placeholder_search_categories),
+                enabled = enabled,
+                bringIntoViewState = bringIntoViewState,
+                focusRequester = focusRequester,
+                onValueChanged = onQueryChanged,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                onKeyboardAction = { onKeyboardDone() },
+            )
+        } else {
+            if (!breadcrumb.isNullOrEmpty()) {
+                Text(
+                    text = breadcrumb.replace(" > ", " › "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val colors = MaterialTheme.colorScheme
+            Text(
+                text = selected?.title ?: stringResource(R.string.tx_placeholder_uncategorized),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected != null) FontWeight.Bold else FontWeight.Normal,
+                color = if (selected != null) colors.onSurface else colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SingleCategoryHeaderActions(
-    hasSelection: Boolean,
+    showClear: Boolean,
+    isExpanded: Boolean,
     allowSplit: Boolean,
     enabled: Boolean,
-    onClearCategory: () -> Unit,
+    onClearAction: () -> Unit,
     onEnableSplitClick: () -> Unit,
     onToggleExpand: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (hasSelection) {
+        if (showClear) {
             ClearMiniIconButton(
-                onClick = onClearCategory,
+                onClick = onClearAction,
                 contentDescription = stringResource(R.string.tx_cd_clear_category),
                 enabled = enabled,
             )
@@ -195,8 +279,10 @@ private fun SingleCategoryHeaderActions(
         }
         IconButton(onClick = onToggleExpand, enabled = enabled) {
             Icon(
-                imageVector = Icons.Rounded.ArrowDropDown,
-                contentDescription = stringResource(R.string.tx_cd_category_suggestions),
+                imageVector = if (isExpanded) Icons.Rounded.ArrowDropUp else Icons.Rounded.ArrowDropDown,
+                contentDescription = stringResource(
+                    if (isExpanded) R.string.tx_cd_collapse else R.string.tx_cd_category_suggestions,
+                ),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -206,6 +292,7 @@ private fun SingleCategoryHeaderActions(
 @Composable
 private fun SingleCategoryExpandedPanel(
     suggestions: List<CategoryOption>,
+    query: String,
     selectedCategoryId: Long,
     allowSplit: Boolean,
     enabled: Boolean,
@@ -240,14 +327,23 @@ private fun SingleCategoryExpandedPanel(
         }
     }
     Spacer(modifier = Modifier.height(4.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        suggestions.forEach { cat ->
-            CategorySuggestionItemRow(
-                category = cat,
-                isCurrent = cat.id == selectedCategoryId,
-                enabled = enabled,
-                onClick = { onSelectCategory(cat.id) },
-            )
+    if (suggestions.isEmpty() && query.isNotBlank()) {
+        Text(
+            text = stringResource(R.string.tx_empty_matching_categories),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+        )
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            suggestions.forEach { cat ->
+                CategorySuggestionItemRow(
+                    category = cat,
+                    isCurrent = cat.id == selectedCategoryId,
+                    enabled = enabled,
+                    onClick = { onSelectCategory(cat.id) },
+                )
+            }
         }
     }
     Spacer(modifier = Modifier.height(8.dp))
@@ -415,7 +511,7 @@ private fun SingleCategoryCardCollapsedPreview() {
                     onToggleExpand = {},
                     onSelectCategory = {},
                     onClearCategory = {},
-                    onBrowseAllClick = {},
+                    onBrowseAllClick = { _ -> },
                     onCreateCategoryClick = {},
                     onEnableSplitClick = {},
                 )
@@ -439,7 +535,7 @@ private fun SingleCategoryCardExpandedDarkPreview() {
                     onToggleExpand = {},
                     onSelectCategory = {},
                     onClearCategory = {},
-                    onBrowseAllClick = {},
+                    onBrowseAllClick = { _ -> },
                     onCreateCategoryClick = {},
                     onEnableSplitClick = {},
                 )

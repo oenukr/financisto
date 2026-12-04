@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
@@ -422,19 +424,23 @@ private fun LocationSuggestionsSection(
 }
 
 @Composable
-private fun InlineSearchInputField(
+internal fun InlineSearchInputField(
     value: String,
     placeholder: String,
     enabled: Boolean,
     bringIntoViewState: ImeBringIntoViewState,
     focusRequester: FocusRequester,
     onValueChanged: (String) -> Unit,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     val queryState = rememberSyncedTextFieldState(value, onValueChanged)
     BasicTextField(
         state = queryState,
         enabled = enabled,
         lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
         cursorBrush = SolidColor(FinancistoTheme.semanticColors.activeBorder),
         textStyle = MaterialTheme.typography.titleSmall.copy(
             fontWeight = FontWeight.Bold,
