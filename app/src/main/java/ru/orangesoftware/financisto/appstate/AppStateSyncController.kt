@@ -23,7 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -78,10 +78,11 @@ class AppStateSyncController(
                     val dataStore = synchronized(lock) {
                         if (key.name in restoredKeys) null else getOrCreateDataStoreLocked()
                     }
-                    if (dataStore != null) {
-                        restoreKeyFromDataStore(dataStore, key)
+                    if (dataStore != null && restoreKeyFromDataStore(dataStore, key)) {
                         synchronized(lock) {
-                            restoredKeys.add(key.name)
+                            if (activeDataStore === dataStore) {
+                                restoredKeys.add(key.name)
+                            }
                         }
                     }
                 }
@@ -150,9 +151,9 @@ class AppStateSyncController(
     private suspend fun <T, K> restoreKeyFromDataStore(
         dataStore: DataStore<StateStorePreferences>,
         key: K,
-    ) where K : StateStoreKey<T>, K : PersistToDataStore<T> {
+    ): Boolean where K : StateStoreKey<T>, K : PersistToDataStore<T> {
         stateStore.getState(key)
-        val currentPrefs = dataStore.data.first()
+        val currentPrefs = dataStore.data.firstOrNull() ?: return false
         val buffer = Buffer()
         StateStoreSerializer.writeTo(currentPrefs, buffer)
         val storedJson = if (isBlankJsonBuffer(buffer)) {
@@ -172,6 +173,7 @@ class AppStateSyncController(
                 Timber.w(e, "Failed to decode persisted AppState key: %s", key.name)
             }
         }
+        return true
     }
 
     private suspend fun runSyncLoop(dataStore: DataStore<StateStorePreferences>) {
@@ -184,9 +186,7 @@ class AppStateSyncController(
                 if (runner != null) {
                     runner.invoke(stateStore, dataStore)
                 } else {
-                    ensureKeyRestored(AiDraftSessionKey)
-                    ensureKeyRestored(BackupFolderUriKey)
-                    stateStore.syncToDataStore(dataStore)
+                    executeDefaultSync(dataStore)
                 }
                 consecutiveFailures = 0
                 false
@@ -212,6 +212,14 @@ class AppStateSyncController(
             if (backoffMs > 0L) {
                 delay(backoffMs)
             }
+        }
+    }
+
+    private suspend fun executeDefaultSync(dataStore: DataStore<StateStorePreferences>) {
+        ensureKeyRestored(AiDraftSessionKey)
+        ensureKeyRestored(BackupFolderUriKey)
+        if (synchronized(lock) { activeDataStore === dataStore }) {
+            stateStore.syncToDataStore(dataStore)
         }
     }
 

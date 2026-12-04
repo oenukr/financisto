@@ -81,7 +81,7 @@ class ImeSheetAndFocusLogicTest {
                 targetValue = SheetValue.PartiallyExpanded,
             ),
         )
-        assertTrue(
+        assertFalse(
             shouldAutoExpandSheet(
                 isImeActive = true,
                 hasExpandedState = true,
@@ -269,8 +269,16 @@ class ImeSheetAndFocusLogicTest {
         val ranked = filterAndRankCategories(sample, query = "food", preferredIncomeMode = false)
         assertEquals(listOf(3L, 2L, 1L, 4L), ranked.map { it.id })
 
-        val crossMode = filterAndRankCategories(sample, query = "sal", preferredIncomeMode = false)
-        assertEquals(listOf(5L), crossMode.map { it.id })
+        val blockedCrossMode = filterAndRankCategories(sample, query = "sal", preferredIncomeMode = false)
+        assertTrue(blockedCrossMode.isEmpty())
+
+        val incomeOnlyCatalog = listOf(sample.last())
+        val fallbackCrossMode = filterAndRankCategories(
+            incomeOnlyCatalog,
+            query = "sal",
+            preferredIncomeMode = false,
+        )
+        assertEquals(listOf(5L), fallbackCrossMode.map { it.id })
 
         val emptyMatch = filterAndRankCategories(sample, query = "xyz", preferredIncomeMode = false)
         assertTrue(emptyMatch.isEmpty())
@@ -288,10 +296,27 @@ class ImeSheetAndFocusLogicTest {
                 level = 1,
                 isIncome = false,
             ),
+            CategoryOption(
+                id = 12L,
+                parentId = 0L,
+                title = "Other",
+                fullPath = "Home > Other",
+                level = 1,
+                isIncome = false,
+            ),
+            CategoryOption(
+                id = 13L,
+                parentId = 0L,
+                title = "Other",
+                fullPath = "Auto > Other",
+                level = 1,
+                isIncome = false,
+            ),
         )
         assertNull(resolveQuickSelectCategoryId("  ", cats))
         assertEquals(10L, resolveQuickSelectCategoryId("food", cats))
         assertEquals(11L, resolveQuickSelectCategoryId("court", listOf(cats[1])))
         assertNull(resolveQuickSelectCategoryId("foo", cats))
+        assertNull(resolveQuickSelectCategoryId("other", cats))
     }
 }

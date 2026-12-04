@@ -42,7 +42,10 @@ internal fun shouldAutoExpandSheet(
     isImeActive: Boolean,
     hasExpandedState: Boolean,
     targetValue: SheetValue,
-): Boolean = isImeActive && hasExpandedState && targetValue != SheetValue.Expanded
+): Boolean = isImeActive &&
+    hasExpandedState &&
+    targetValue != SheetValue.Expanded &&
+    targetValue != SheetValue.Hidden
 
 internal fun shouldFillSheetHeight(
     expandToFillHeightWhenImeActive: Boolean,
