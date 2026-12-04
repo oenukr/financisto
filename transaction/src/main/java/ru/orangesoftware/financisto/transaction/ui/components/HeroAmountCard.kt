@@ -56,6 +56,8 @@ import ru.orangesoftware.financisto.core.designsystem.theme.FinancistoTheme
 import ru.orangesoftware.financisto.transaction.R
 import ru.orangesoftware.financisto.transaction.model.TransactionMode
 
+private val HeroRowBringIntoViewMargin = 16.dp
+
 @Composable
 fun HeroAmountCard(
     model: HeroAmountDisplayModel,
@@ -258,8 +260,11 @@ private fun SingleAmountRow(
     onCycleSignOrMode: () -> Unit,
     onOpenCalculator: () -> Unit,
 ) {
+    val bringIntoViewState = rememberImeBringIntoViewState(extraBottomMargin = HeroRowBringIntoViewMargin)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .imeBringIntoViewContainer(bringIntoViewState),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -288,7 +293,9 @@ private fun SingleAmountRow(
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imeBringIntoViewTrigger(bringIntoViewState),
             )
         }
         AmountRowActionButtons(
@@ -402,8 +409,11 @@ private fun DualAmountInputRow(
     onTrailingClick: () -> Unit,
     onCalcClick: () -> Unit,
 ) {
+    val bringIntoViewState = rememberImeBringIntoViewState(extraBottomMargin = HeroRowBringIntoViewMargin)
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .imeBringIntoViewContainer(bringIntoViewState),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -430,7 +440,9 @@ private fun DualAmountInputRow(
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .imeBringIntoViewTrigger(bringIntoViewState),
             )
             Text(
                 text = currencyCode,

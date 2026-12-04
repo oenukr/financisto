@@ -72,7 +72,7 @@ sealed interface ActiveSheet {
     data object StatusPicker : ActiveSheet
     data class AccountPicker(val isDestination: Boolean) : ActiveSheet
     data object CurrencyPicker : ActiveSheet
-    data class CategoryBrowser(val forSplitLocalId: Long?) : ActiveSheet
+    data class CategoryBrowser(val forSplitLocalId: Long?, val initialQuery: String = "") : ActiveSheet
     data class SplitItemEditor(val split: EditableSplit, val isNew: Boolean) : ActiveSheet
     data class ProjectPicker(val forSplitLocalId: Long?) : ActiveSheet
     data class Calculator(
@@ -189,7 +189,10 @@ sealed interface TransactionIntent {
     data class CreatePendingProject(val name: String, val forSplitLocalId: Long? = null) : TransactionIntent
     data object ClearProject : TransactionIntent
 
-    data class OpenCategoryBrowser(val forSplitLocalId: Long? = null) : TransactionIntent
+    data class OpenCategoryBrowser(
+        val forSplitLocalId: Long? = null,
+        val initialQuery: String = "",
+    ) : TransactionIntent
     data object OpenDatePicker : TransactionIntent
     data object OpenTimePicker : TransactionIntent
     data class UpdateDate(val year: Int, val monthZeroBased: Int, val dayOfMonth: Int) : TransactionIntent

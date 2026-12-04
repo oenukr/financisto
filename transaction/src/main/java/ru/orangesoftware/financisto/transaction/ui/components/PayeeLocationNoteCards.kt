@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
@@ -40,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -79,13 +82,20 @@ fun PayeeFieldCard(
         val exact = trimmed.isNotEmpty() && payees.any { it.title.equals(trimmed, ignoreCase = true) }
         ranked to exact
     }
+    val bringIntoViewState = rememberImeBringIntoViewState()
+    val focusRequester = rememberAutoFocusOnExpandRequester(isExpanded = isExpanded, enabled = enabled)
 
-    FormFieldCardSurface(isActive = isExpanded, modifier = modifier) {
+    FormFieldCardSurface(
+        isActive = isExpanded,
+        modifier = modifier.imeBringIntoViewContainer(bringIntoViewState),
+    ) {
         PayeeCardHeaderRow(
             query = query,
             activePayeeName = activePayeeName,
             isExpanded = isExpanded,
             enabled = enabled,
+            bringIntoViewState = bringIntoViewState,
+            focusRequester = focusRequester,
             onToggleExpand = onToggleExpand,
             onQueryChanged = onQueryChanged,
             onClear = onClear,
@@ -110,17 +120,16 @@ private fun PayeeCardHeaderRow(
     activePayeeName: String?,
     isExpanded: Boolean,
     enabled: Boolean,
+    bringIntoViewState: ImeBringIntoViewState,
+    focusRequester: FocusRequester,
     onToggleExpand: () -> Unit,
     onQueryChanged: (String) -> Unit,
     onClear: () -> Unit,
 ) {
     val semantic = FinancistoTheme.semanticColors
     val displayValue = activePayeeName ?: query.ifBlank { stringResource(R.string.tx_placeholder_no_payee) }
-
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(FinancistoTheme.dimens.RadiusTile))
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(FinancistoTheme.dimens.RadiusTile))
             .clickable(enabled = enabled, onClick = onToggleExpand),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -143,18 +152,17 @@ private fun PayeeCardHeaderRow(
                         value = query,
                         placeholder = stringResource(R.string.tx_placeholder_search_payee),
                         enabled = enabled,
+                        bringIntoViewState = bringIntoViewState,
+                        focusRequester = focusRequester,
                         onValueChanged = onQueryChanged,
                     )
                 } else {
+                    val colors = MaterialTheme.colorScheme
                     Text(
                         text = displayValue,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (activePayeeName != null) FontWeight.Bold else FontWeight.Normal,
-                        color = if (activePayeeName != null) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color = if (activePayeeName != null) colors.onSurface else colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -239,14 +247,21 @@ fun LocationFieldCard(
         val savedLocations = locations.filter { it.id > 0L }
         filterAndRankSuggestions(savedLocations, query, MaxInlineSuggestions) { it.title }
     }
+    val bringIntoViewState = rememberImeBringIntoViewState()
+    val focusRequester = rememberAutoFocusOnExpandRequester(isExpanded = isExpanded, enabled = enabled)
 
-    FormFieldCardSurface(isActive = isExpanded, modifier = modifier) {
+    FormFieldCardSurface(
+        isActive = isExpanded,
+        modifier = modifier.imeBringIntoViewContainer(bringIntoViewState),
+    ) {
         LocationCardHeaderRow(
             query = query,
             selectedLocationId = selectedLocationId,
             selectedTitle = selectedTitle,
             isExpanded = isExpanded,
             enabled = enabled,
+            bringIntoViewState = bringIntoViewState,
+            focusRequester = focusRequester,
             onToggleExpand = onToggleExpand,
             onQueryChanged = onQueryChanged,
             onClear = onClear,
@@ -271,6 +286,8 @@ private fun LocationCardHeaderRow(
     selectedTitle: String,
     isExpanded: Boolean,
     enabled: Boolean,
+    bringIntoViewState: ImeBringIntoViewState,
+    focusRequester: FocusRequester,
     onToggleExpand: () -> Unit,
     onQueryChanged: (String) -> Unit,
     onClear: () -> Unit,
@@ -305,6 +322,8 @@ private fun LocationCardHeaderRow(
                         value = query,
                         placeholder = stringResource(R.string.tx_placeholder_search_location),
                         enabled = enabled,
+                        bringIntoViewState = bringIntoViewState,
+                        focusRequester = focusRequester,
                         onValueChanged = onQueryChanged,
                     )
                 } else {
@@ -405,17 +424,23 @@ private fun LocationSuggestionsSection(
 }
 
 @Composable
-private fun InlineSearchInputField(
+internal fun InlineSearchInputField(
     value: String,
     placeholder: String,
     enabled: Boolean,
+    bringIntoViewState: ImeBringIntoViewState,
+    focusRequester: FocusRequester,
     onValueChanged: (String) -> Unit,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     val queryState = rememberSyncedTextFieldState(value, onValueChanged)
     BasicTextField(
         state = queryState,
         enabled = enabled,
         lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
         cursorBrush = SolidColor(FinancistoTheme.semanticColors.activeBorder),
         textStyle = MaterialTheme.typography.titleSmall.copy(
             fontWeight = FontWeight.Bold,
@@ -431,7 +456,9 @@ private fun InlineSearchInputField(
             }
             inner()
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .imeBringIntoViewTrigger(bringIntoViewState, focusRequester),
     )
 }
 
@@ -445,7 +472,8 @@ fun NoteFieldCard(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    FormFieldCardSurface(isActive = false, modifier = modifier) {
+    val bringIntoViewState = rememberImeBringIntoViewState()
+    FormFieldCardSurface(isActive = false, modifier = modifier.imeBringIntoViewContainer(bringIntoViewState)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -482,7 +510,9 @@ fun NoteFieldCard(
                             }
                             inner()
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .imeBringIntoViewTrigger(bringIntoViewState),
                     )
                 }
             }
