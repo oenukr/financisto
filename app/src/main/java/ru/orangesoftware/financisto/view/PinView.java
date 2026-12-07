@@ -14,12 +14,9 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.ViewSwitcher;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-
 import ru.orangesoftware.financisto.R;
-import ru.orangesoftware.financisto.utils.Base64Coder;
 import ru.orangesoftware.financisto.utils.MyPreferences;
+import ru.orangesoftware.financisto.utils.PinCodec;
 
 public class PinView implements OnClickListener {
 	
@@ -36,7 +33,6 @@ public class PinView implements OnClickListener {
 	private final PinListener listener;
 	private final View v;	
 	private final ViewSwitcher switcher;
-	private final MessageDigest digest;
     private final Vibrator vibrator;
 	
 	private TextView result;
@@ -61,11 +57,6 @@ public class PinView implements OnClickListener {
 		switcher = v.findViewById(R.id.switcher);
 		switcher.setInAnimation(inFromRightAnimation());
 		switcher.setOutAnimation(outToLeftAnimation());
-		try {
-			digest = MessageDigest.getInstance("SHA-1");
-		} catch (NoSuchAlgorithmException e) {
-			throw new RuntimeException(e);
-		}
 		this.vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
 	}
 	
@@ -89,7 +80,7 @@ public class PinView implements OnClickListener {
 				break;
 			default:
 				String text = result.getText().toString();
-				if (text.length() < 7) {
+				if (text.length() < PinCodec.MAX_PIN_LENGTH) {
 					result.setText(text + c);
 				}
 				break;
@@ -97,25 +88,18 @@ public class PinView implements OnClickListener {
 	}
 
 	private void nextStep() {
+		String entered = result.getText().toString();
 		if (confirmPin) {
-			pin1 = pinBase64(result.getText().toString());
+			pin1 = PinCodec.encode(entered);
 			result = v.findViewById(R.id.result2);
-			confirmPin = false;			
-			switcher.showNext();		
-			listener.onConfirm(pin1);			
+			confirmPin = false;
+			switcher.showNext();
+			listener.onConfirm(pin1);
+		} else if (PinCodec.verify(entered, pin1)) {
+			listener.onSuccess(pin1);
 		} else {
-			String pin2 = pinBase64(result.getText().toString());
-			if (pin1.equals(pin2)) {
-				listener.onSuccess(pin2);				
-			} else {
-				result.startAnimation(shakeAnimation());
-			}
+			result.startAnimation(shakeAnimation());
 		}
-	}
-	
-	private String pinBase64(String pin) {
-		byte[] a = digest.digest(pin.getBytes());
-        return new String(Base64Coder.encode(a));
 	}
 
 	private Animation inFromRightAnimation() {

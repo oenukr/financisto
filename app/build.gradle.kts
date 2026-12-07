@@ -147,6 +147,7 @@ dependencies {
 
     // Biometrics
     implementation(libs.biometric)
+    implementation(libs.biometric.compose)
 
     // WorkManager
     implementation(libs.workmanager)

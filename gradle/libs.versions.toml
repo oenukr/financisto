@@ -48,6 +48,7 @@ appstate-statestore-datastore = { module = "androidx.appstate.statestore:statest
 appstate-transform = { module = "androidx.appstate.transform:transform", version.ref = "appstate" }
 appstate-transform-testing = { module = "androidx.appstate.transform:transform-testing", version.ref = "appstate" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+biometric-compose = { module = "androidx.biometric:biometric-compose", version.ref = "biometric" }
 collection = { module = "androidx.collection:collection", version.ref = "collection" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
