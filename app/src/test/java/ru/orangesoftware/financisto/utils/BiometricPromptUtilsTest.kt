@@ -36,6 +36,7 @@ class BiometricPromptUtilsTest {
         assertEquals(context.getString(R.string.use_pin), fallback.text)
         assertEquals(AuthenticationRequest.Biometric.Fallback.ICON_TYPE_PASSWORD, fallback.iconType)
         assertTrue(request.minStrength is AuthenticationRequest.Biometric.Strength.Class3)
+        assertTrue(BiometricPromptUtils.isBiometricOnlyRequest(request))
     }
 
     @Test
@@ -52,6 +53,7 @@ class BiometricPromptUtilsTest {
         assertTrue(request.authFallbacks.isEmpty())
         val strength = request.minStrength as AuthenticationRequest.Biometric.Strength.Class3
         assertSame(cryptoObject, strength.cryptoObject)
+        assertTrue(BiometricPromptUtils.isBiometricOnlyRequest(request))
     }
 
     @Test

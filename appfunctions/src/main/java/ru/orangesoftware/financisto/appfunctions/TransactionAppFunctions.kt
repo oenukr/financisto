@@ -146,7 +146,7 @@ abstract class TransactionAppFunctions : AppFunctionService(), KoinComponent {
     @AppFunctionDeclaration(isDescribedByKDoc = true)
     @AppFunctionBehaviorHints(
         isReadOnly = false,
-        isDestructive = false,
+        isDestructive = true,
         isIdempotent = false,
         isOpenWorld = false,
     )

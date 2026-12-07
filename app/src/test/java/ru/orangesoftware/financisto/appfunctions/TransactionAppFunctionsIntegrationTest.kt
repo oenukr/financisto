@@ -55,7 +55,7 @@ class TransactionAppFunctionsIntegrationTest {
         val openDraftHints = functionsById.getValue(OPEN_DRAFT_ID).behaviorHints
         assertNotNull(openDraftHints)
         assertFalse(openDraftHints?.isReadOnly ?: true)
-        assertFalse(openDraftHints?.isDestructive ?: true)
+        assertTrue(openDraftHints?.isDestructive ?: false)
         assertFalse(openDraftHints?.isIdempotent ?: true)
         assertFalse(openDraftHints?.isOpenWorld ?: true)
     }

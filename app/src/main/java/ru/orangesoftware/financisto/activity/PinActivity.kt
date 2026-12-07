@@ -9,7 +9,9 @@ import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.biometric.AuthenticationResult
 import androidx.biometric.AuthenticationResultCallback
+import androidx.biometric.AuthenticationResultLauncher
 import androidx.biometric.compose.rememberAuthenticationLauncher
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +42,16 @@ class PinActivity : ComponentActivity() {
         super.attachBaseContext(MyPreferences.switchLocale(base))
     }
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.onActivityStarted()
+    }
+
+    override fun onStop() {
+        viewModel.onActivityStopped()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.enableEdgeToEdge(window)
         super.onCreate(savedInstanceState)
@@ -60,40 +72,7 @@ class PinActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState
-            var activeRequestUsedCrypto by remember { mutableStateOf(false) }
-            val authLauncher = rememberAuthenticationLauncher(
-                resultCallback = object : AuthenticationResultCallback {
-                    override fun onAuthResult(result: AuthenticationResult) {
-                        val cryptoVerified = if (result is AuthenticationResult.Success && activeRequestUsedCrypto) {
-                            BiometricCryptoManager.verifyAuthenticatedCrypto(result.crypto)
-                        } else {
-                            true
-                        }
-                        viewModel.onIntent(PinIntent.BiometricResultReceived(result, cryptoVerified))
-                    }
-
-                    override fun onAuthAttemptFailed() {
-                        viewModel.onIntent(PinIntent.BiometricAttemptFailed)
-                    }
-                },
-            )
-
-            LaunchedEffect(uiState.mode, uiState.biometricPromptNonce) {
-                if (uiState.mode == PinAuthMode.BIOMETRIC && uiState.biometricPromptNonce > 0) {
-                    val cryptoObject = if (BiometricPromptUtils.canUseStrongBiometrics(this@PinActivity)) {
-                        BiometricCryptoManager.createUnlockCryptoObject()
-                    } else {
-                        null
-                    }
-                    activeRequestUsedCrypto = cryptoObject != null
-                    val request = BiometricPromptUtils.createAuthenticationRequest(
-                        context = this@PinActivity,
-                        allowPinFallback = uiState.isPinFallbackAllowed,
-                        cryptoObject = cryptoObject,
-                    )
-                    authLauncher.launch(request)
-                }
-            }
+            BiometricPromptEffect(uiState = uiState)
 
             FinancistoTheme {
                 PinScreen(
@@ -101,6 +80,79 @@ class PinActivity : ComponentActivity() {
                     onIntent = viewModel::onIntent,
                 )
             }
+        }
+    }
+
+    @Composable
+    private fun BiometricPromptEffect(uiState: PinUiState) {
+        var activeRequestRequiresCrypto by remember { mutableStateOf(false) }
+        var activeRequestIsBiometricOnly by remember { mutableStateOf(true) }
+        val authLauncher = rememberAuthenticationLauncher(
+            resultCallback = object : AuthenticationResultCallback {
+                override fun onAuthResult(result: AuthenticationResult) {
+                    val cryptoVerified = if (result is AuthenticationResult.Success && activeRequestRequiresCrypto) {
+                        BiometricCryptoManager.verifyAuthenticatedCrypto(result.crypto)
+                    } else {
+                        !activeRequestRequiresCrypto
+                    }
+                    viewModel.onIntent(
+                        PinIntent.BiometricResultReceived(
+                            result = result,
+                            cryptoVerified = cryptoVerified,
+                            isBiometricOnlyRequest = activeRequestIsBiometricOnly,
+                        ),
+                    )
+                }
+
+                override fun onAuthAttemptFailed() {
+                    viewModel.onIntent(PinIntent.BiometricAttemptFailed)
+                }
+            },
+        )
+
+        LaunchedEffect(uiState.mode, uiState.biometricPromptNonce) {
+            if (uiState.mode == PinAuthMode.BIOMETRIC && uiState.biometricPromptNonce > 0) {
+                launchBiometricPrompt(
+                    uiState = uiState,
+                    authLauncher = authLauncher,
+                    onRequestConfigured = { requiresCrypto, isBiometricOnly ->
+                        activeRequestRequiresCrypto = requiresCrypto
+                        activeRequestIsBiometricOnly = isBiometricOnly
+                    },
+                )
+            }
+        }
+    }
+
+    private fun launchBiometricPrompt(
+        uiState: PinUiState,
+        authLauncher: AuthenticationResultLauncher,
+        onRequestConfigured: (requiresCrypto: Boolean, isBiometricOnly: Boolean) -> Unit,
+    ) {
+        if (BiometricPromptUtils.canUseStrongBiometrics(this)) {
+            val cryptoObject = BiometricCryptoManager.createUnlockCryptoObject()
+            if (cryptoObject == null) {
+                onRequestConfigured(true, true)
+                viewModel.onIntent(PinIntent.BiometricCryptoUnavailable)
+                return
+            }
+            val request = BiometricPromptUtils.createAuthenticationRequest(
+                context = this,
+                allowPinFallback = uiState.isPinFallbackAllowed,
+                cryptoObject = cryptoObject,
+                preferStrongBiometric = true,
+            )
+            onRequestConfigured(true, BiometricPromptUtils.isBiometricOnlyRequest(request))
+            authLauncher.launch(request)
+        } else {
+            val request = BiometricPromptUtils.createAuthenticationRequest(
+                context = this,
+                allowPinFallback = uiState.isPinFallbackAllowed,
+                cryptoObject = null,
+                preferStrongBiometric = false,
+            )
+            onRequestConfigured(false, BiometricPromptUtils.isBiometricOnlyRequest(request))
+            authLauncher.launch(request)
         }
     }
 

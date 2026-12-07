@@ -2,8 +2,10 @@
 package ru.orangesoftware.financisto.activity
 
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Bundle
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.appstate.transform.transform
 import androidx.biometric.AuthenticationResult
 import androidx.biometric.BiometricPrompt
@@ -69,7 +71,9 @@ sealed interface PinIntent {
     data class BiometricResultReceived(
         val result: AuthenticationResult,
         val cryptoVerified: Boolean,
+        val isBiometricOnlyRequest: Boolean = true,
     ) : PinIntent
+    data object BiometricCryptoUnavailable : PinIntent
     data object BiometricAttemptFailed : PinIntent
 }
 
@@ -94,6 +98,10 @@ class PinViewModel(
     private val statusMessageResAtom = mutableStateOf<Int?>(null)
     private val statusMessageTextAtom = mutableStateOf<String?>(null)
     private var verifyJob: Job? = null
+    private var isActivityStarted: Boolean = true
+
+    @VisibleForTesting
+    internal var sdkIntProvider: () -> Int = { Build.VERSION.SDK_INT }
 
     private val container = SavedStateContainer().apply {
         savedStateHandle.get<Bundle>(KEY_TRANSFORM_CONTAINER)?.let(::restoreState)
@@ -134,8 +142,34 @@ class PinViewModel(
 
     init {
         if (!launchParams.hasStoredPin || preferences.getString(KEY_PIN, null).isNullOrEmpty()) {
-            _effects.trySend(PinEffect.UnlockSucceeded)
+            emitUnlockSucceeded()
         }
+    }
+
+    fun onActivityStarted() {
+        if (!isActivityStarted) {
+            isActivityStarted = true
+            if (!launchParams.hasStoredPin || preferences.getString(KEY_PIN, null).isNullOrEmpty()) {
+                emitUnlockSucceeded()
+            }
+        }
+    }
+
+    fun onActivityStopped() {
+        isActivityStarted = false
+        verifyJob?.cancel()
+        verifyJob = null
+        Snapshot.withMutableSnapshot {
+            isVerifyingAtom.value = false
+        }
+        while (_effects.tryReceive().isSuccess) {
+            // Discard pending unlock effects when activity stops so returning after lock expiry cannot unlock.
+        }
+    }
+
+    private fun emitUnlockSucceeded() {
+        if (!isActivityStarted) return
+        _effects.trySend(PinEffect.UnlockSucceeded)
     }
 
     fun onIntent(intent: PinIntent) {
@@ -146,7 +180,12 @@ class PinViewModel(
             PinIntent.SubmitPin -> handleSubmitPin()
             PinIntent.RetryBiometric -> handleRetryBiometric()
             PinIntent.SwitchToPinFallback -> handleSwitchToPinFallback()
-            is PinIntent.BiometricResultReceived -> handleBiometricResult(intent.result, intent.cryptoVerified)
+            is PinIntent.BiometricResultReceived -> handleBiometricResult(
+                result = intent.result,
+                cryptoVerified = intent.cryptoVerified,
+                isBiometricOnlyRequest = intent.isBiometricOnlyRequest,
+            )
+            PinIntent.BiometricCryptoUnavailable -> handleBiometricCryptoUnavailable()
             PinIntent.BiometricAttemptFailed -> handleBiometricAttemptFailed()
         }
     }
@@ -185,7 +224,7 @@ class PinViewModel(
         if (isVerifyingAtom.value) return
         val storedPin = preferences.getString(KEY_PIN, null)
         if (storedPin.isNullOrEmpty()) {
-            _effects.trySend(PinEffect.UnlockSucceeded)
+            emitUnlockSucceeded()
             return
         }
         val candidate = enteredPinAtom.value
@@ -219,7 +258,7 @@ class PinViewModel(
             Snapshot.withMutableSnapshot {
                 isVerifyingAtom.value = false
             }
-            _effects.trySend(PinEffect.UnlockSucceeded)
+            emitUnlockSucceeded()
         } else {
             Snapshot.withMutableSnapshot {
                 isVerifyingAtom.value = false
@@ -261,9 +300,14 @@ class PinViewModel(
     private fun handleBiometricResult(
         result: AuthenticationResult,
         cryptoVerified: Boolean,
+        isBiometricOnlyRequest: Boolean,
     ) {
         when (result) {
-            is AuthenticationResult.Success -> handleBiometricSuccess(result, cryptoVerified)
+            is AuthenticationResult.Success -> handleBiometricSuccess(
+                result = result,
+                cryptoVerified = cryptoVerified,
+                isBiometricOnlyRequest = isBiometricOnlyRequest,
+            )
             is AuthenticationResult.CustomFallbackSelected -> {
                 Timber.d("Biometric custom fallback selected: %s", result.fallback.text)
                 Snapshot.withMutableSnapshot {
@@ -276,11 +320,29 @@ class PinViewModel(
         }
     }
 
+    private fun handleBiometricCryptoUnavailable() {
+        Timber.w("Strong biometric CryptoObject unavailable; rejecting biometric unlock")
+        Snapshot.withMutableSnapshot {
+            if (launchParams.isPinFallbackAllowed) {
+                modeAtom.value = PinAuthMode.PIN
+            }
+            statusMessageResAtom.value = R.string.fingerprint_error
+            statusMessageTextAtom.value = null
+        }
+    }
+
     private fun handleBiometricSuccess(
         result: AuthenticationResult.Success,
         cryptoVerified: Boolean,
+        isBiometricOnlyRequest: Boolean,
     ) {
-        val validType = result.authType in ACCEPTED_AUTH_TYPES
+        val validType = when (result.authType) {
+            BiometricPrompt.AUTHENTICATION_RESULT_TYPE_BIOMETRIC -> true
+            BiometricPrompt.AUTHENTICATION_RESULT_TYPE_DEVICE_CREDENTIAL -> !isBiometricOnlyRequest
+            BiometricPrompt.AUTHENTICATION_RESULT_TYPE_UNKNOWN ->
+                isBiometricOnlyRequest && sdkIntProvider() == Build.VERSION_CODES.Q
+            else -> false
+        }
         if (validType && cryptoVerified) {
             Timber.d("Biometric authentication succeeded (authType=%d)", result.authType)
             verifyJob?.cancel()
@@ -288,10 +350,15 @@ class PinViewModel(
             Snapshot.withMutableSnapshot {
                 isVerifyingAtom.value = false
             }
-            _effects.trySend(PinEffect.UnlockSucceeded)
+            emitUnlockSucceeded()
             return
         }
-        Timber.w("Biometric auth rejected (validType=%b, cryptoVerified=%b)", validType, cryptoVerified)
+        Timber.w(
+            "Biometric auth rejected (authType=%d, validType=%b, cryptoVerified=%b)",
+            result.authType,
+            validType,
+            cryptoVerified,
+        )
         Snapshot.withMutableSnapshot {
             if (launchParams.isPinFallbackAllowed) {
                 modeAtom.value = PinAuthMode.PIN
@@ -330,10 +397,6 @@ class PinViewModel(
     companion object {
         internal const val KEY_TRANSFORM_CONTAINER = "pin_transform_container"
         private const val KEY_PIN = "pin"
-        private val ACCEPTED_AUTH_TYPES = setOf(
-            BiometricPrompt.AUTHENTICATION_RESULT_TYPE_BIOMETRIC,
-            BiometricPrompt.AUTHENTICATION_RESULT_TYPE_DEVICE_CREDENTIAL,
-        )
         private val USER_CANCEL_ERROR_CODES = setOf(
             BiometricPrompt.ERROR_CANCELED,
             BiometricPrompt.ERROR_USER_CANCELED,

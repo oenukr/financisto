@@ -62,6 +62,9 @@ object BiometricPromptUtils {
         },
     )
 
+    fun isBiometricOnlyRequest(request: AuthenticationRequest.Biometric): Boolean =
+        request.authFallbacks.none { it is AuthenticationRequest.Biometric.Fallback.DeviceCredential }
+
     fun canUseBiometrics(context: Context): Boolean =
         BiometricManager.from(context).canAuthenticate(AUTHENTICATORS_ANY_BIOMETRIC) ==
             BiometricManager.BIOMETRIC_SUCCESS

@@ -3,6 +3,7 @@ package ru.orangesoftware.financisto.activity
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import androidx.appstate.transform.testing.transformTest
 import androidx.biometric.AuthenticationRequest
 import androidx.biometric.AuthenticationResult
@@ -299,5 +300,168 @@ class PinViewModelTest {
         assertFalse(viewModel.uiState.value.isVerifying)
         assertEquals(listOf(PinEffect.UnlockSucceeded), emitted)
         collector.cancel()
+    }
+
+    @Test
+    fun biometricCryptoUnavailableRejectsAndRespectsPinFallback() = transformTest {
+        val prefs = createPrefs(PinCodec.encode("1234"))
+        val withFallback = createViewModel(
+            prefs = prefs,
+            useBiometrics = true,
+            isPinFallbackAllowed = true,
+            dispatcher = testDispatcher,
+            scope = backgroundScope,
+        )
+        val emitted = mutableListOf<PinEffect>()
+        val collector = backgroundScope.launch(testDispatcher) {
+            withFallback.effects.collect { emitted.add(it) }
+        }
+        advance()
+
+        withFallback.onIntent(PinIntent.BiometricCryptoUnavailable)
+        advance()
+
+        assertTrue(emitted.isEmpty())
+        assertEquals(PinAuthMode.PIN, withFallback.uiState.value.mode)
+        assertEquals(R.string.fingerprint_error, withFallback.uiState.value.statusMessageRes)
+        collector.cancel()
+
+        val withoutFallback = createViewModel(
+            prefs = prefs,
+            useBiometrics = true,
+            isPinFallbackAllowed = false,
+            dispatcher = testDispatcher,
+            scope = backgroundScope,
+        )
+        val noFallbackEmitted = mutableListOf<PinEffect>()
+        val noFallbackCollector = backgroundScope.launch(testDispatcher) {
+            withoutFallback.effects.collect { noFallbackEmitted.add(it) }
+        }
+        advance()
+
+        withoutFallback.onIntent(PinIntent.BiometricCryptoUnavailable)
+        advance()
+
+        assertTrue(noFallbackEmitted.isEmpty())
+        assertEquals(PinAuthMode.BIOMETRIC, withoutFallback.uiState.value.mode)
+        assertEquals(R.string.fingerprint_error, withoutFallback.uiState.value.statusMessageRes)
+        noFallbackCollector.cancel()
+    }
+
+    @Test
+    fun api29UnknownBiometricResultRequiresCryptoAndBiometricOnlyRequest() = transformTest {
+        val prefs = createPrefs(PinCodec.encode("1234"))
+        val viewModel = createViewModel(
+            prefs = prefs,
+            useBiometrics = true,
+            isPinFallbackAllowed = true,
+            dispatcher = testDispatcher,
+            scope = backgroundScope,
+        )
+        val emitted = mutableListOf<PinEffect>()
+        val collector = backgroundScope.launch(testDispatcher) {
+            viewModel.effects.collect { emitted.add(it) }
+        }
+        advance()
+
+        val unknownSuccess = AuthenticationResult.Success(
+            crypto = null,
+            authType = BiometricPrompt.AUTHENTICATION_RESULT_TYPE_UNKNOWN,
+        )
+
+        viewModel.sdkIntProvider = { Build.VERSION_CODES.Q }
+        viewModel.onIntent(
+            PinIntent.BiometricResultReceived(
+                result = unknownSuccess,
+                cryptoVerified = false,
+                isBiometricOnlyRequest = true,
+            ),
+        )
+        advance()
+        assertTrue(emitted.isEmpty())
+        assertEquals(R.string.fingerprint_error, viewModel.uiState.value.statusMessageRes)
+
+        viewModel.sdkIntProvider = { Build.VERSION_CODES.R }
+        viewModel.onIntent(
+            PinIntent.BiometricResultReceived(
+                result = unknownSuccess,
+                cryptoVerified = true,
+                isBiometricOnlyRequest = true,
+            ),
+        )
+        advance()
+        assertTrue(emitted.isEmpty())
+
+        viewModel.sdkIntProvider = { Build.VERSION_CODES.Q }
+        viewModel.onIntent(
+            PinIntent.BiometricResultReceived(
+                result = unknownSuccess,
+                cryptoVerified = true,
+                isBiometricOnlyRequest = true,
+            ),
+        )
+        advance()
+        assertEquals(listOf(PinEffect.UnlockSucceeded), emitted)
+        collector.cancel()
+    }
+
+    @Test
+    fun activityStoppedDiscardsBufferedEffectsAndCancelsInFlightPinCheck() = transformTest {
+        val prefs = createPrefs(PinCodec.encode("2468"))
+        val queuedCryptoTasks = ArrayDeque<Runnable>()
+        val manualCryptoDispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                queuedCryptoTasks.addLast(block)
+            }
+        }
+        val viewModel = createViewModel(
+            prefs = prefs,
+            useBiometrics = false,
+            dispatcher = testDispatcher,
+            cryptoDispatcher = manualCryptoDispatcher,
+            scope = backgroundScope,
+        )
+        advance()
+
+        "2468".forEach { viewModel.onIntent(PinIntent.DigitPressed(it)) }
+        viewModel.onIntent(PinIntent.SubmitPin)
+        advance()
+        assertTrue(viewModel.uiState.value.isVerifying)
+        assertEquals(1, queuedCryptoTasks.size)
+
+        viewModel.onActivityStopped()
+        advance()
+        assertFalse(viewModel.uiState.value.isVerifying)
+
+        queuedCryptoTasks.removeFirst().run()
+        advanceUntilIdle()
+        advance()
+
+        viewModel.onActivityStarted()
+        val emittedAfterRestart = mutableListOf<PinEffect>()
+        val collector = backgroundScope.launch(testDispatcher) {
+            viewModel.effects.collect { emittedAfterRestart.add(it) }
+        }
+        advance()
+        assertTrue(emittedAfterRestart.isEmpty())
+
+        val noPinPrefs = createPrefs(null)
+        val noPinVm = createViewModel(
+            prefs = noPinPrefs,
+            hasStoredPin = false,
+            dispatcher = testDispatcher,
+            scope = backgroundScope,
+        )
+        advance()
+        noPinVm.onActivityStopped()
+        val noPinEmitted = mutableListOf<PinEffect>()
+        val noPinCollector = backgroundScope.launch(testDispatcher) {
+            noPinVm.effects.collect { noPinEmitted.add(it) }
+        }
+        advance()
+        assertTrue(noPinEmitted.isEmpty())
+
+        collector.cancel()
+        noPinCollector.cancel()
     }
 }
