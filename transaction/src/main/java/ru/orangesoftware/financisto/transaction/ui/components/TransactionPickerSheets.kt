@@ -7,19 +7,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,7 +40,6 @@ import ru.orangesoftware.financisto.transaction.model.AccountOption
 import ru.orangesoftware.financisto.transaction.model.CurrencyOption
 import ru.orangesoftware.financisto.transaction.model.TransactionStatusOption
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountPickerSheet(
     title: String,
@@ -51,9 +49,8 @@ fun AccountPickerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
+    FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier,
     ) {
         AccountPickerSheetContent(
@@ -96,7 +93,7 @@ fun AccountPickerSheetContent(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
             items(filtered, key = { it.id }) { acc ->
                 val bal = AmountScale.formatDisplayAmount(
                     minorUnits = acc.balanceMinor,
@@ -120,7 +117,6 @@ fun AccountPickerSheetContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencyPickerSheet(
     currencies: List<CurrencyOption>,
@@ -130,9 +126,8 @@ fun CurrencyPickerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
+    FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier,
     ) {
         CurrencyPickerSheetContent(
@@ -166,7 +161,7 @@ fun CurrencyPickerSheetContent(
             selected = selectedOriginalCurrencyId == null,
             onClick = { onSelect(null) },
         )
-        LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+        LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
             items(currencies, key = { it.id }) { currency ->
                 SelectableSheetRow(
                     title = stringResource(R.string.tx_currency_code_symbol_format, currency.code, currency.symbol),
@@ -184,7 +179,6 @@ fun CurrencyPickerSheetContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatusPickerSheet(
     selectedStatus: TransactionStatusOption,
@@ -192,9 +186,8 @@ fun StatusPickerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
+    FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
         modifier = modifier,
     ) {
         StatusPickerSheetContent(
@@ -210,7 +203,11 @@ fun StatusPickerSheetContent(
     onSelect: (TransactionStatusOption) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
         Text(
             text = stringResource(R.string.tx_sheet_transaction_status),
             style = MaterialTheme.typography.titleMedium,

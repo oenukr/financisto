@@ -48,7 +48,7 @@ internal object MetaSheetReducer {
                 state.copy(sheetStack = listOf(ActiveSheet.CurrencyPicker))
             is TransactionIntent.OpenCategoryBrowser -> openPossiblyNestedSheet(
                 state = state,
-                sheet = ActiveSheet.CategoryBrowser(intent.forSplitLocalId),
+                sheet = ActiveSheet.CategoryBrowser(intent.forSplitLocalId, intent.initialQuery),
                 isForSplit = intent.forSplitLocalId != null,
             )
             is TransactionIntent.OpenProjectPicker -> openPossiblyNestedSheet(

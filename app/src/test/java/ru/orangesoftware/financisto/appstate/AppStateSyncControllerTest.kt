@@ -3,16 +3,22 @@ package ru.orangesoftware.financisto.appstate
 
 import android.content.Context
 import androidx.appstate.datastore.PersistToDataStore
+import androidx.appstate.datastore.StateStorePreferences
 import androidx.appstate.datastore.StateStoreSerializer
 import androidx.appstate.statestore.StateStore
 import androidx.appstate.statestore.StateStoreKey
 import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.okio.OkioStorage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -294,6 +300,57 @@ class AppStateSyncControllerTest {
             )
         } finally {
             restoredController.stop()
+            appJob.cancel()
+        }
+    }
+
+    @Test
+    fun ensureKeyRestoredHandlesEmptyClosedDataStoreFlowWithoutThrowing() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val appJob = SupervisorJob()
+        val seedFile = tempFolder.newFile("app_state_seed_empty_flow.json")
+        lateinit var seedStore: DataStore<StateStorePreferences>
+        val seedController = AppStateSyncController(
+            context = context,
+            stateStore = StateStore(),
+            applicationScope = CoroutineScope(appJob + dispatcher),
+            ioDispatcher = dispatcher,
+            dataStoreFactory = { scope ->
+                DataStoreFactory.create(
+                    storage = OkioStorage(FileSystem.SYSTEM, StateStoreSerializer) { seedFile.absolutePath.toPath() },
+                    scope = scope,
+                ).also { seedStore = it }
+            },
+        )
+        val expectedHistory = listOf(SavedDraftEntry(draftId = "draft-after-empty", transactionId = 909L))
+        seedController.persistKey(AiDraftSessionKey, AiDraftSessionState(savedHistory = expectedHistory))
+        val seedPrefs = seedStore.data.first()
+        seedController.stop()
+
+        var flow: Flow<StateStorePreferences> = emptyFlow()
+        val fakeDataStore = object : DataStore<StateStorePreferences> {
+            override val data: Flow<StateStorePreferences> get() = flow
+            override suspend fun updateData(
+                transform: suspend (t: StateStorePreferences) -> StateStorePreferences,
+            ): StateStorePreferences = transform(seedPrefs)
+        }
+        val restoredStore = StateStore()
+        val controller = AppStateSyncController(
+            context = context,
+            stateStore = restoredStore,
+            applicationScope = CoroutineScope(appJob + dispatcher),
+            ioDispatcher = dispatcher,
+            dataStoreFactory = { fakeDataStore },
+        )
+        try {
+            controller.ensureKeyRestored(AiDraftSessionKey)
+            assertEquals(AiDraftSessionKey.defaultValue, restoredStore.getState(AiDraftSessionKey).value)
+
+            flow = flowOf(seedPrefs)
+            controller.ensureKeyRestored(AiDraftSessionKey)
+            assertEquals(expectedHistory, restoredStore.getState(AiDraftSessionKey).value.savedHistory)
+        } finally {
+            controller.stop()
             appJob.cancel()
         }
     }

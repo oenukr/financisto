@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,11 +20,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -47,7 +44,6 @@ import ru.orangesoftware.financisto.transaction.R
 import ru.orangesoftware.financisto.transaction.model.ProjectOption
 import ru.orangesoftware.financisto.transaction.model.TransactionIds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectPickerSheet(
     projects: List<ProjectOption>,
@@ -59,9 +55,9 @@ fun ProjectPickerSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
+    FinancistoModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        expandToFillHeightWhenImeActive = true,
         modifier = modifier,
     ) {
         ProjectPickerSheetContent(
@@ -88,6 +84,7 @@ fun ProjectPickerSheetContent(
     val newNameState = rememberTextFieldState(initialText = pendingProjectName.orEmpty())
     val canCreateProject by remember { computedStateOf { newNameState.text.toString().trim().isNotEmpty() } }
     val selectableProjects = remember(projects) { projects.filter { it.id > 0L } }
+    val dismissImeAndRun = rememberImeDismissRunner()
 
     Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
@@ -101,36 +98,51 @@ fun ProjectPickerSheetContent(
             ProjectInlineCreateRow(
                 nameState = newNameState,
                 canCreate = canCreateProject,
-                onCreate = { onCreatePendingProject(newNameState.text.toString().trim()) },
+                onCreate = { dismissImeAndRun { onCreatePendingProject(newNameState.text.toString().trim()) } },
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
-        LazyColumn(
+        ProjectOptionsLazyList(
+            selectableProjects = selectableProjects,
+            selectedProjectId = selectedProjectId,
+            pendingProjectName = pendingProjectName,
+            onSelectProject = { id -> dismissImeAndRun { onSelectProject(id) } },
             modifier = Modifier
-                .heightIn(max = 320.dp)
+                .weight(1f, fill = false)
                 .selectableGroup(),
-        ) {
-            item(key = TransactionIds.NO_PROJECT_ID) {
-                ProjectRadioRow(
-                    title = stringResource(R.string.tx_placeholder_no_project),
-                    selected = selectedProjectId == TransactionIds.NO_PROJECT_ID && pendingProjectName == null,
-                    onClick = { onSelectProject(TransactionIds.NO_PROJECT_ID) },
-                )
-            }
-            items(selectableProjects, key = { it.id }) { proj ->
-                val title = if (proj.isActive) {
-                    proj.title
-                } else {
-                    stringResource(R.string.tx_project_inactive_format, proj.title)
-                }
-                ProjectRadioRow(
-                    title = title,
-                    selected = proj.id == selectedProjectId && pendingProjectName == null,
-                    onClick = { onSelectProject(proj.id) },
-                )
-            }
-        }
+        )
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ProjectOptionsLazyList(
+    selectableProjects: List<ProjectOption>,
+    selectedProjectId: Long,
+    pendingProjectName: String?,
+    onSelectProject: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier = modifier) {
+        item(key = TransactionIds.NO_PROJECT_ID) {
+            ProjectRadioRow(
+                title = stringResource(R.string.tx_placeholder_no_project),
+                selected = selectedProjectId == TransactionIds.NO_PROJECT_ID && pendingProjectName == null,
+                onClick = { onSelectProject(TransactionIds.NO_PROJECT_ID) },
+            )
+        }
+        items(selectableProjects, key = { it.id }) { proj ->
+            val title = if (proj.isActive) {
+                proj.title
+            } else {
+                stringResource(R.string.tx_project_inactive_format, proj.title)
+            }
+            ProjectRadioRow(
+                title = title,
+                selected = proj.id == selectedProjectId && pendingProjectName == null,
+                onClick = { onSelectProject(proj.id) },
+            )
+        }
     }
 }
 

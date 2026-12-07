@@ -21,12 +21,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -91,7 +89,6 @@ private class SplitSyncBaseline(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SplitItemEditorSheet(
     split: EditableSplit,
@@ -110,9 +107,9 @@ fun SplitItemEditorSheet(
     cachedDraft: SplitEditorDraft? = null,
     onDraftChanged: (SplitEditorDraft) -> Unit = {},
 ) {
-    ModalBottomSheet(
-        onDismissRequest = { if (enabled) onDismiss() },
-        containerColor = MaterialTheme.colorScheme.surface,
+    FinancistoModalBottomSheet(
+        onDismissRequest = onDismiss,
+        dismissEnabled = enabled,
         modifier = modifier,
     ) {
         SplitItemEditorSheetContent(
@@ -429,6 +426,8 @@ private fun SplitEditorFormFields(
     onOpenCalculator: () -> Unit,
     onPickProject: () -> Unit,
 ) {
+    val amountBringIntoView = rememberImeBringIntoViewState()
+    val noteBringIntoView = rememberImeBringIntoViewState()
     SplitFieldPickerRow(
         label = stringResource(R.string.tx_label_category),
         value = categoryName,
@@ -456,14 +455,20 @@ private fun SplitEditorFormFields(
                 )
             }
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .imeBringIntoViewContainer(amountBringIntoView)
+            .imeBringIntoViewTrigger(amountBringIntoView),
     )
     OutlinedTextField(
         state = noteState,
         enabled = enabled,
         label = { Text(stringResource(R.string.tx_label_note)) },
         lineLimits = TextFieldLineLimits.SingleLine,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .imeBringIntoViewContainer(noteBringIntoView)
+            .imeBringIntoViewTrigger(noteBringIntoView),
     )
     SplitFieldPickerRow(
         label = stringResource(R.string.tx_label_project),

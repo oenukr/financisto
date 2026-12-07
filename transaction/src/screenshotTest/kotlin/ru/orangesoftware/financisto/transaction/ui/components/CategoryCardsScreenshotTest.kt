@@ -88,7 +88,7 @@ fun SingleCategoryCardCollapsedPreviewTest() {
                 onToggleExpand = {},
                 onSelectCategory = {},
                 onClearCategory = {},
-                onBrowseAllClick = {},
+                onBrowseAllClick = { _ -> },
                 onCreateCategoryClick = {},
                 onEnableSplitClick = {},
             )
@@ -111,7 +111,7 @@ fun SingleCategoryCardExpandedPreviewTest() {
                 onToggleExpand = {},
                 onSelectCategory = {},
                 onClearCategory = {},
-                onBrowseAllClick = {},
+                onBrowseAllClick = { _ -> },
                 onCreateCategoryClick = {},
                 onEnableSplitClick = {},
             )
