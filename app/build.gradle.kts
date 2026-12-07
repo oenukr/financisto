@@ -1,4 +1,4 @@
-import io.gitlab.arturbosch.detekt.Detekt
+import dev.detekt.gradle.Detekt
 import java.io.StringReader
 import java.util.Properties
 
@@ -15,9 +15,7 @@ android {
     namespace = "ru.orangesoftware.financisto"
 
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version = preview("38.0-beta1")
     }
 
     defaultConfig {
@@ -227,23 +225,22 @@ dependencies {
     implementation(libs.appfunctions.core)
     ksp(libs.appfunctions.compiler)
 
-    detektPlugins(libs.detekt.formatting)
+    detektPlugins(libs.detekt.ktlint)
 }
 
 detekt {
-    buildUponDefaultConfig = true
-    allRules = false
+    buildUponDefaultConfig.set(true)
+    allRules.set(false)
     config.setFrom(rootProject.file("config/detekt.yml"))
-    baseline = file("detekt-baseline.xml")
+    baseline.set(file("detekt-baseline.xml"))
 }
 
 tasks.withType<Detekt>().configureEach {
     reports {
         html.required.set(true)
-        xml.required.set(true)
-        txt.required.set(true)
+        checkstyle.required.set(true)
         sarif.required.set(true)
-        md.required.set(true)
+        markdown.required.set(true)
     }
 }
 
