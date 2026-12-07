@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -85,8 +85,8 @@ class PinActivity : ComponentActivity() {
 
     @Composable
     private fun BiometricPromptEffect(uiState: PinUiState) {
-        var activeRequestRequiresCrypto by remember { mutableStateOf(false) }
-        var activeRequestIsBiometricOnly by remember { mutableStateOf(true) }
+        var activeRequestRequiresCrypto by rememberSaveable { mutableStateOf(false) }
+        var activeRequestIsBiometricOnly by rememberSaveable { mutableStateOf(true) }
         val authLauncher = rememberAuthenticationLauncher(
             resultCallback = object : AuthenticationResultCallback {
                 override fun onAuthResult(result: AuthenticationResult) {
