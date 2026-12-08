@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 package ru.orangesoftware.financisto.activity
 
+import android.hardware.biometrics.BiometricManager
 import android.os.Looper
 import android.preference.CheckBoxPreference
 import android.preference.PreferenceManager
@@ -16,7 +17,10 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowBiometricManager
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.dialog.PinDialogPreference
 import ru.orangesoftware.financisto.utils.MyPreferences
@@ -124,5 +128,51 @@ class PreferencesActivityPinTest {
         val listener = pinProtection.onPreferenceChangeListener!!
         assertTrue(listener.onPreferenceChange(pinProtection, true))
         assertNull(ShadowAlertDialog.getLatestAlertDialog())
+    }
+
+    @Test
+    @Config(sdk = [30])
+    @Suppress("DEPRECATION")
+    fun fingerprintPreferenceRestoresSummaryAndEnabledStateWhenBiometricsBecomeAvailable() {
+        val context = RuntimeEnvironment.getApplication()
+        val biometricManager = context.getSystemService(BiometricManager::class.java)
+        val shadowBiometricManager = Shadow.extract<ShadowBiometricManager>(biometricManager)
+        shadowBiometricManager.setCanAuthenticate(false)
+
+        PreferenceManager.getDefaultSharedPreferences(context).edit {
+            putBoolean("pin_protection", true)
+            putString("pin", PinCodec.encode("1234"))
+        }
+        PinProtection.pinUnlock(context)
+
+        val controller = Robolectric.buildActivity(PreferencesActivity::class.java).setup()
+        val activity = controller.get()
+        val useFingerprint = activity.preferenceScreen.findPreference("pin_protection_use_fingerprint")
+
+        assertFalse(useFingerprint.isEnabled)
+        assertTrue(useFingerprint.summary?.toString()?.contains("Not available") == true)
+
+        shadowBiometricManager.setCanAuthenticate(true)
+        controller.pause().resume()
+
+        assertTrue(useFingerprint.isEnabled)
+        assertEquals(
+            activity.getString(R.string.pin_protection_use_fingerprint_summary),
+            useFingerprint.summary?.toString(),
+        )
+
+        val disabledController = run {
+            PreferenceManager.getDefaultSharedPreferences(context).edit {
+                putBoolean("pin_protection", false)
+            }
+            Robolectric.buildActivity(PreferencesActivity::class.java).setup()
+        }
+        val disabledScreenUseFingerprint =
+            disabledController.get().preferenceScreen.findPreference("pin_protection_use_fingerprint")
+        assertFalse(disabledScreenUseFingerprint.isEnabled)
+        assertEquals(
+            activity.getString(R.string.pin_protection_use_fingerprint_summary),
+            disabledScreenUseFingerprint.summary?.toString(),
+        )
     }
 }

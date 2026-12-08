@@ -194,6 +194,9 @@ public class PreferencesActivity extends PreferenceActivity {
                     )
             );
             pUseFingerprint.setEnabled(false);
+        } else {
+            pUseFingerprint.setSummary(R.string.pin_protection_use_fingerprint_summary);
+            pUseFingerprint.setEnabled(true);
         }
     }
 

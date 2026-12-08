@@ -303,29 +303,8 @@ class PinViewModelTest {
     }
 
     @Test
-    fun biometricCryptoUnavailableRejectsAndRespectsPinFallback() = transformTest {
+    fun biometricCryptoUnavailableRecoversToPinEvenWhenFallbackDisabled() = transformTest {
         val prefs = createPrefs(PinCodec.encode("1234"))
-        val withFallback = createViewModel(
-            prefs = prefs,
-            useBiometrics = true,
-            isPinFallbackAllowed = true,
-            dispatcher = testDispatcher,
-            scope = backgroundScope,
-        )
-        val emitted = mutableListOf<PinEffect>()
-        val collector = backgroundScope.launch(testDispatcher) {
-            withFallback.effects.collect { emitted.add(it) }
-        }
-        advance()
-
-        withFallback.onIntent(PinIntent.BiometricCryptoUnavailable)
-        advance()
-
-        assertTrue(emitted.isEmpty())
-        assertEquals(PinAuthMode.PIN, withFallback.uiState.value.mode)
-        assertEquals(R.string.fingerprint_error, withFallback.uiState.value.statusMessageRes)
-        collector.cancel()
-
         val withoutFallback = createViewModel(
             prefs = prefs,
             useBiometrics = true,
@@ -333,19 +312,33 @@ class PinViewModelTest {
             dispatcher = testDispatcher,
             scope = backgroundScope,
         )
-        val noFallbackEmitted = mutableListOf<PinEffect>()
-        val noFallbackCollector = backgroundScope.launch(testDispatcher) {
-            withoutFallback.effects.collect { noFallbackEmitted.add(it) }
+        val emitted = mutableListOf<PinEffect>()
+        val collector = backgroundScope.launch(testDispatcher) {
+            withoutFallback.effects.collect { emitted.add(it) }
         }
         advance()
 
+        val unverifiedSuccess = AuthenticationResult.Success(
+            crypto = null,
+            authType = BiometricPrompt.AUTHENTICATION_RESULT_TYPE_BIOMETRIC,
+        )
+        withoutFallback.onIntent(PinIntent.BiometricResultReceived(unverifiedSuccess, cryptoVerified = false))
+        advance()
+        assertTrue(emitted.isEmpty())
+        assertEquals(PinAuthMode.BIOMETRIC, withoutFallback.uiState.value.mode)
+
         withoutFallback.onIntent(PinIntent.BiometricCryptoUnavailable)
         advance()
-
-        assertTrue(noFallbackEmitted.isEmpty())
-        assertEquals(PinAuthMode.BIOMETRIC, withoutFallback.uiState.value.mode)
+        assertTrue(emitted.isEmpty())
+        assertEquals(PinAuthMode.PIN, withoutFallback.uiState.value.mode)
         assertEquals(R.string.fingerprint_error, withoutFallback.uiState.value.statusMessageRes)
-        noFallbackCollector.cancel()
+
+        "1234".forEach { withoutFallback.onIntent(PinIntent.DigitPressed(it)) }
+        withoutFallback.onIntent(PinIntent.SubmitPin)
+        advanceUntilIdle()
+        advance()
+        assertEquals(listOf(PinEffect.UnlockSucceeded), emitted)
+        collector.cancel()
     }
 
     @Test

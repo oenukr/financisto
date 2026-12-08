@@ -321,11 +321,9 @@ class PinViewModel(
     }
 
     private fun handleBiometricCryptoUnavailable() {
-        Timber.w("Strong biometric CryptoObject unavailable; rejecting biometric unlock")
+        Timber.w("Strong biometric CryptoObject unavailable; falling back to PIN entry")
         Snapshot.withMutableSnapshot {
-            if (launchParams.isPinFallbackAllowed) {
-                modeAtom.value = PinAuthMode.PIN
-            }
+            modeAtom.value = PinAuthMode.PIN
             statusMessageResAtom.value = R.string.fingerprint_error
             statusMessageTextAtom.value = null
         }
