@@ -6,6 +6,9 @@ import androidx.appfunctions.AppFunctionSearchSpec
 import androidx.appfunctions.testing.AppFunctionTestRule
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +43,21 @@ class TransactionAppFunctionsIntegrationTest {
         )
         assertTrue(manager.isAppFunctionEnabled(PREPARE_RECEIPT_ID))
         assertTrue(manager.isAppFunctionEnabled(OPEN_DRAFT_ID))
+
+        val functionsById = functions.associateBy { it.id }
+        val prepareHints = functionsById.getValue(PREPARE_RECEIPT_ID).behaviorHints
+        assertNotNull(prepareHints)
+        assertEquals(true, prepareHints?.isReadOnly)
+        assertEquals(false, prepareHints?.isDestructive)
+        assertEquals(true, prepareHints?.isIdempotent)
+        assertEquals(false, prepareHints?.isOpenWorld)
+
+        val openDraftHints = functionsById.getValue(OPEN_DRAFT_ID).behaviorHints
+        assertNotNull(openDraftHints)
+        assertFalse(openDraftHints?.isReadOnly ?: true)
+        assertTrue(openDraftHints?.isDestructive ?: false)
+        assertFalse(openDraftHints?.isIdempotent ?: true)
+        assertFalse(openDraftHints?.isOpenWorld ?: true)
     }
 
     private companion object {

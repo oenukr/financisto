@@ -93,7 +93,7 @@ class AboutViewModelTest {
         advance()
         assertEquals(AboutTab.LICENSE, viewModel1.uiState.value.selectedTab)
 
-        val savedBundle = originalHandle.savedStateProvider().saveState()
+        val savedBundle = originalHandle.asContainer().saveState()
         val restoredHandle = SavedStateHandle.createHandle(savedBundle, null)
 
         val viewModel2 = createViewModel(testDispatcher, backgroundScope, restoredHandle)

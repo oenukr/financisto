@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.net.Uri
 import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionAppUnknownException
+import androidx.appfunctions.AppFunctionBehaviorHints
 import androidx.appfunctions.AppFunctionDeclaration
 import androidx.appfunctions.AppFunctionElementNotFoundException
 import androidx.appfunctions.AppFunctionException
@@ -56,6 +57,12 @@ abstract class TransactionAppFunctions : AppFunctionService(), KoinComponent {
      * @return A [ReceiptTransactionPreparation] with candidate accounts, suggested category or splits, and flags.
      */
     @AppFunctionDeclaration(isDescribedByKDoc = true)
+    @AppFunctionBehaviorHints(
+        isReadOnly = true,
+        isDestructive = false,
+        isIdempotent = true,
+        isOpenWorld = false,
+    )
     suspend fun prepareReceiptTransaction(
         merchantName: String? = null,
         receiptItems: String? = null,
@@ -137,6 +144,12 @@ abstract class TransactionAppFunctions : AppFunctionService(), KoinComponent {
      */
     @OptIn(ExperimentalUuidApi::class)
     @AppFunctionDeclaration(isDescribedByKDoc = true)
+    @AppFunctionBehaviorHints(
+        isReadOnly = false,
+        isDestructive = true,
+        isIdempotent = false,
+        isOpenWorld = false,
+    )
     suspend fun openDraft(
         amount: Double,
         accountName: String? = null,

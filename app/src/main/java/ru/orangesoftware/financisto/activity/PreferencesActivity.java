@@ -13,6 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.preference.CheckBoxPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceChangeListener;
 import android.preference.PreferenceActivity;
@@ -28,6 +29,7 @@ import com.google.android.gms.common.AccountPicker;
 import ru.orangesoftware.financisto.R;
 import ru.orangesoftware.financisto.app.DependenciesHolder;
 import ru.orangesoftware.financisto.dialog.FolderBrowser;
+import ru.orangesoftware.financisto.dialog.PinDialogPreference;
 import ru.orangesoftware.financisto.export.Export;
 import ru.orangesoftware.financisto.export.dropbox.Dropbox;
 import ru.orangesoftware.financisto.rates.ExchangeRateProviderFactory;
@@ -44,6 +46,10 @@ public class PreferencesActivity extends PreferenceActivity {
     private static final int CHOOSE_ACCOUNT = 101;
 
     Preference pOpenExchangeRatesAppId;
+    private CheckBoxPreference pPinProtection;
+    private PinDialogPreference pPin;
+    private Preference pUseFingerprint;
+    private boolean pendingEnablePinProtection;
 
     DependenciesHolder dependencies = new DependenciesHolder();
 
@@ -110,15 +116,88 @@ public class PreferencesActivity extends PreferenceActivity {
 //            chooseAccount();
 //            return true;
 //        });
-        Preference useFingerprint = preferenceScreen.findPreference("pin_protection_use_fingerprint");
-        if (!BiometricPromptUtils.INSTANCE.canUseBiometrics(this)) {
-            useFingerprint.setSummary(getString(R.string.fingerprint_unavailable, BiometricPromptUtils.INSTANCE.reasonFingerprintUnavailable(this)));
-            useFingerprint.setEnabled(false);
-        }
+        setupPinProtectionPreferences(preferenceScreen);
         linkToDropbox();
         setCurrentDatabaseBackupFolder();
         enableOpenExchangeApp();
         selectAccount();
+    }
+
+    private void setupPinProtectionPreferences(PreferenceScreen preferenceScreen) {
+        pPinProtection = (CheckBoxPreference) preferenceScreen.findPreference("pin_protection");
+        pPin = (PinDialogPreference) preferenceScreen.findPreference("pin");
+        pUseFingerprint = preferenceScreen.findPreference("pin_protection_use_fingerprint");
+
+        if (pPin != null) {
+            pPin.setOnPinSavedListener(() -> {
+                if (pendingEnablePinProtection && pPinProtection != null) {
+                    pendingEnablePinProtection = false;
+                    pPinProtection.setChecked(true);
+                }
+                updatePinProtectionPreferences(pPinProtection != null && pPinProtection.isChecked());
+            });
+            pPin.setOnPinDialogDismissedListener(() -> pendingEnablePinProtection = false);
+        }
+
+        if (pPinProtection != null) {
+            pPinProtection.setOnPreferenceChangeListener((preference, newValue) -> {
+                boolean enable = Boolean.TRUE.equals(newValue);
+                if (enable && !hasStoredPin() && pPin != null) {
+                    pendingEnablePinProtection = true;
+                    pPin.showPinDialog();
+                    return false;
+                }
+                updatePinProtectionPreferences(enable);
+                return true;
+            });
+            updatePinProtectionPreferences(pPinProtection.isChecked());
+        } else {
+            updatePinProtectionPreferences(false);
+        }
+    }
+
+    private boolean hasStoredPin() {
+        String pin = MyPreferences.getPin(this);
+        return pin != null && !pin.isEmpty();
+    }
+
+    private void updatePinProtectionPreferences(boolean pinProtectionEnabled) {
+        boolean hasPin = hasStoredPin();
+        if (pPinProtection != null) {
+            pPinProtection.setSummary(
+                    pinProtectionEnabled && !hasPin
+                            ? R.string.pin_protection_not_set_summary
+                            : R.string.pin_protection_summary
+            );
+        }
+        if (pPin != null) {
+            if (hasPin) {
+                pPin.setTitle(R.string.change_pin);
+                pPin.setSummary(R.string.pin_warning);
+            } else {
+                pPin.setTitle(R.string.set_pin);
+                pPin.setSummary(R.string.pin_not_set_summary);
+            }
+        }
+        updateFingerprintPreference();
+    }
+
+    private void updateFingerprintPreference() {
+        if (pUseFingerprint == null) {
+            return;
+        }
+        if (!BiometricPromptUtils.INSTANCE.canUseBiometrics(this)) {
+            pUseFingerprint.setSummary(
+                    getString(
+                            R.string.fingerprint_unavailable,
+                            BiometricPromptUtils.INSTANCE.reasonFingerprintUnavailable(this)
+                    )
+            );
+            pUseFingerprint.setEnabled(false);
+        } else {
+            pUseFingerprint.setSummary(R.string.pin_protection_use_fingerprint_summary);
+            pUseFingerprint.setEnabled(true);
+        }
     }
 
     private void chooseAccount() {
@@ -248,6 +327,7 @@ public class PreferencesActivity extends PreferenceActivity {
         PinProtection.unlock(this);
         dropbox.completeAuth();
         linkToDropbox();
+        updatePinProtectionPreferences(pPinProtection != null && pPinProtection.isChecked());
     }
 
 }

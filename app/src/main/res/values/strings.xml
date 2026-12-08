@@ -265,6 +265,8 @@
     <string name="pin_protection">PIN Protection</string>
     <string name="pin_protection_summary">Check to protect access with PIN</string>
     <string name="pin_protection_notify">Please set PIN in Preferences</string>
+    <string name="pin_not_set_summary">PIN is not set. Tap to set a PIN.</string>
+    <string name="pin_protection_not_set_summary">PIN is not set. Protection is inactive until you set a PIN.</string>
     <string name="change_pin">Change PIN</string>
     <string name="change_pin_summary">Change the PIN number</string>
     <string name="pin">PIN</string>
@@ -981,6 +983,7 @@
     <string name="pin_protection_use_fingerprint_summary">Use Fingerprint to unlock the application</string>
     <string name="pin_protection_use_fingerprint_fallback_to_pin_summary">Fallback to PIN</string>
     <string name="pin_protection_use_fingerprint_fallback_to_pin">Allow to use PIN to unlock the application even if the fingerprint is enabled.</string>
+    <string name="pin_delete_last_digit">Delete last digit</string>
     <string name="fingerprint_description">Confirm fingerprint to continue</string>
     <string name="fingerprint_hint">Touch sensor</string>
     <string name="fingerprint_auth_success">Fingerprint recognized</string>

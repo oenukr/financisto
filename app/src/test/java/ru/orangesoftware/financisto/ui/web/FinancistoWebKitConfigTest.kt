@@ -287,6 +287,19 @@ class FinancistoWebKitConfigTest {
         }
     }
 
+    @Test
+    fun assetLoaderSafelyIgnoresOpaqueAndMalformedUris() {
+        val loader = createTestAssetLoader()
+        val uris = listOf(
+            "about:blank".toUri(),
+            "data:text/html,hello".toUri(),
+            "blob:null/123".toUri(),
+        )
+        uris.forEach { uri ->
+            assertNull("Expected null response for $uri", loader.shouldInterceptRequest(uri))
+        }
+    }
+
     private fun createTestAssetLoader(): WebViewAssetLoader =
         FinancistoWebKitConfig.createAssetLoader(RuntimeEnvironment.getApplication())
 

@@ -6,6 +6,8 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import ru.orangesoftware.financisto.activity.AboutViewModel
+import ru.orangesoftware.financisto.activity.PinLaunchParams
+import ru.orangesoftware.financisto.activity.PinViewModel
 import ru.orangesoftware.financisto.app.TRANSFORM_DISPATCHER
 
 val uiAppStateModule = module {
@@ -14,6 +16,15 @@ val uiAppStateModule = module {
             savedStateHandle = get(),
             appVersion = appVersion,
             transformDispatcher = get(TRANSFORM_DISPATCHER),
+        )
+    }
+    viewModel { (launchParams: PinLaunchParams) ->
+        PinViewModel(
+            savedStateHandle = get(),
+            launchParams = launchParams,
+            preferences = get(),
+            transformDispatcher = get(TRANSFORM_DISPATCHER),
+            cryptoDispatcher = get(TRANSFORM_DISPATCHER),
         )
     }
     viewModel {
