@@ -6,6 +6,7 @@ usage() {
   echo "Checks:" >&2
   echo "  - No newly added *.java files or */src/main/res/layout*.xml files" >&2
   echo "  - No edits under app/src/main/assets/database/ unless ALLOW_DB_SCHEMA_CHANGE=true" >&2
+  echo "  - Every Gradle module in settings.gradle.kts applies financisto.detekt" >&2
   echo "  - No absolute local paths or OS usernames in added diff lines (suppress per line with guardrail-ignore)" >&2
   echo "Environment:" >&2
   echo "  ALLOW_DB_SCHEMA_CHANGE=true   Allow changes under app/src/main/assets/database/" >&2
@@ -231,6 +232,78 @@ if [[ -n "$content_violations" ]]; then
   while IFS= read -r v; do
     [[ -n "$v" ]] && echo "  - $v" >&2
   done <<< "$content_violations"
+  failed=1
+fi
+
+module_plugin_violations="$(python3 - "$1" <<'PY'
+import re
+import subprocess
+import sys
+
+mode_arg = sys.argv[1]
+ref_prefix = ":" if mode_arg == "--staged" else "HEAD:"
+
+def read_repo_file(rel_path: str):
+    try:
+        raw = subprocess.check_output(
+            ["git", "show", f"{ref_prefix}{rel_path}"],
+            stderr=subprocess.DEVNULL,
+        )
+        return raw.decode("utf-8", errors="replace")
+    except subprocess.CalledProcessError:
+        return None
+
+comment_or_str_re = re.compile(r"\x22(?:\\.|[^\x22\\])*\x22|/\*[\s\S]*?\*/|//[^\n]*")
+def strip_comments(text: str) -> str:
+    return comment_or_str_re.sub(lambda m: m.group(0) if m.group(0).startswith("\x22") else "", text)
+
+settings_text = read_repo_file("settings.gradle.kts")
+if settings_text is not None:
+    cleaned_settings = strip_comments(settings_text)
+    include_re = re.compile(r"\binclude\s*\(([^)]*)\)", re.DOTALL)
+    quoted_mod_re = re.compile(r"[\x22\x27](:[^\x22\x27]+)[\x22\x27]")
+    detekt_plugin_re = re.compile(
+        r"\balias\s*\(\s*libs\.plugins\.financisto\.detekt\s*\)|\bid\s*\(\s*[\x22\x27]financisto\.detekt[\x22\x27]\s*\)"
+    )
+
+    modules = []
+    seen = set()
+    for m_inc in include_re.finditer(cleaned_settings):
+        for m_mod in quoted_mod_re.finditer(m_inc.group(1)):
+            mod = m_mod.group(1)
+            if mod not in seen:
+                seen.add(mod)
+                modules.append(mod)
+
+    violations = []
+    for mod in modules:
+        mod_dir = mod.lstrip(":").replace(":", "/")
+        kts_path = f"{mod_dir}/build.gradle.kts"
+        groovy_path = f"{mod_dir}/build.gradle"
+        build_path = kts_path
+        build_text = read_repo_file(kts_path)
+        if build_text is None:
+            build_path = groovy_path
+            build_text = read_repo_file(groovy_path)
+        if build_text is None:
+            violations.append(f"{mod} (missing {kts_path})")
+            continue
+        cleaned_build = strip_comments(build_text)
+        if not detekt_plugin_re.search(cleaned_build):
+            violations.append(
+                f"{build_path}: missing financisto.detekt plugin (apply alias(libs.plugins.financisto.detekt))"
+            )
+
+    if violations:
+        print("\n".join(violations))
+PY
+)"
+
+if [[ -n "$module_plugin_violations" ]]; then
+  echo "ERROR: Every Gradle module in settings.gradle.kts must apply financisto.detekt:" >&2
+  while IFS= read -r v; do
+    [[ -n "$v" ]] && echo "  - $v" >&2
+  done <<< "$module_plugin_violations"
   failed=1
 fi
 

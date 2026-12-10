@@ -7,7 +7,7 @@ This style guide outlines the architectural and coding conventions for Kotlin co
 Automated checks handle formatting, forbidden APIs, and repo-level guardrails—avoid duplicating these manually during review:
 - **Detekt (`config/detekt.yml`)**: Enforces ktlint formatting (`./gradlew detektFormat` across all 4 modules; `:app:detektFormat` also supports `-PdetektFormatFiles=<comma-separated-paths>` for targeted files), `UnsafeCallOnNullableType` (`!!`), `TooGenericExceptionCaught`, `GlobalCoroutineUsage` (`GlobalScope`), `InjectDispatcher`, `SuspendFunInFinallySection`, `CoroutineLaunchedInTestWithoutRunTest`, `RedundantSuspendModifier`, `ReturnCount`, and `ForbiddenImport` (`android.os.AsyncTask`, `android.app.ListActivity`, `android.util.Log`, `dagger.*`, `javax.inject.*`, `jakarta.inject.*`).
 - **Kover**: Enforces per-module coverage verification floors on `:app` and `:transaction`.
-- **CI Guardrails (`scripts/ci-guardrails.sh`)**: Blocks newly added `.java` files, newly added `*/src/main/res/layout/*.xml` files, unapproved changes under `app/src/main/assets/database/`, and added lines containing absolute local paths or OS usernames.
+- **CI Guardrails (`scripts/ci-guardrails.sh`)**: Blocks newly added `.java` files, newly added `*/src/main/res/layout/*.xml` files, unapproved changes under `app/src/main/assets/database/`, Gradle modules missing `financisto.detekt`, and added lines containing absolute local paths or OS usernames.
 - **Verification**: Run `./gradlew verifyAll` before committing.
 
 ## Architecture & Development Conventions
