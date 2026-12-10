@@ -30,16 +30,16 @@ class Total @JvmOverloads constructor(
 
     @JvmField
     var amount: Long = 0
-    
+
     @JvmField
     var balance: Long = 0
 
     @JvmField
     var showIncomeExpense: Boolean = false
-    
+
     @JvmField
     var income: Long = 0
-    
+
     @JvmField
     var expenses: Long = 0
 

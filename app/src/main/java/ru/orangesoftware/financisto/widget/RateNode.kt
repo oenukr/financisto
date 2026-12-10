@@ -135,7 +135,9 @@ class RateNode(
         val currencyFrom: Currency? = owner.getCurrencyFrom()
         val currencyTo: Currency? = owner.getCurrencyTo()
         if (currencyFrom != null && currencyTo != null) {
-            sb.append("1").append(currencyFrom.name).append("=").append(nf.format(r)).append(currencyTo.name).append(", ")
+            sb.append(
+                "1"
+            ).append(currencyFrom.name).append("=").append(nf.format(r)).append(currencyTo.name).append(", ")
             sb.append("1").append(currencyTo.name).append("=").append(nf.format(1.0 / r)).append(currencyFrom.name)
         }
         rateInfo.text = sb.toString()

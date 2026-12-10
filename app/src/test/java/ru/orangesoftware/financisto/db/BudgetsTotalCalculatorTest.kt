@@ -210,7 +210,12 @@ class BudgetsTotalCalculatorTest : AbstractDbTest() {
         val catA = requireNotNull(categoriesMap["A"])
         val b1 = createBudget(currency = homeCurrency, amount = 1000L, categories = catA.id.toString(), projects = null)
         val b2 = createBudget(currency = homeCurrency, amount = 500L, categories = catA.id.toString(), projects = null)
-        val b3 = createBudget(currency = foreignCurrency, amount = 800L, categories = catA.id.toString(), projects = null)
+        val b3 = createBudget(
+            currency = foreignCurrency,
+            amount = 800L,
+            categories = catA.id.toString(),
+            projects = null
+        )
 
         b1.spent = -300L
         b2.spent = -100L
@@ -239,8 +244,18 @@ class BudgetsTotalCalculatorTest : AbstractDbTest() {
             .create()
 
         val catA = requireNotNull(categoriesMap["A"])
-        val bHome = createBudget(currency = homeCurrency, amount = 1000L, categories = catA.id.toString(), projects = null)
-        val bForeign = createBudget(currency = foreignCurrency, amount = 500L, categories = catA.id.toString(), projects = null)
+        val bHome = createBudget(
+            currency = homeCurrency,
+            amount = 1000L,
+            categories = catA.id.toString(),
+            projects = null
+        )
+        val bForeign = createBudget(
+            currency = foreignCurrency,
+            amount = 500L,
+            categories = catA.id.toString(),
+            projects = null
+        )
         bHome.spent = -200L
         bForeign.spent = -100L
 
@@ -258,7 +273,12 @@ class BudgetsTotalCalculatorTest : AbstractDbTest() {
     @Test
     fun calculateTotalInHomeCurrency_whenRateMissing_returnsTotalWithError() {
         val catA = requireNotNull(categoriesMap["A"])
-        val bForeign = createBudget(currency = foreignCurrency, amount = 500L, categories = catA.id.toString(), projects = null)
+        val bForeign = createBudget(
+            currency = foreignCurrency,
+            amount = 500L,
+            categories = catA.id.toString(),
+            projects = null
+        )
         bForeign.spent = -100L
 
         val calculator = BudgetsTotalCalculator(db, listOf(bForeign))

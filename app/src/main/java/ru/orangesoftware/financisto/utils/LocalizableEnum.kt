@@ -2,6 +2,6 @@
 package ru.orangesoftware.financisto.utils
 
 interface LocalizableEnum {
-	val titleId: Int
-	val name: String
+    val titleId: Int
+    val name: String
 }

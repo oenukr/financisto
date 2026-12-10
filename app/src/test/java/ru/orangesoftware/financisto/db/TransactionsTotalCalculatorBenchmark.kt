@@ -38,7 +38,7 @@ class TransactionsTotalCalculatorBenchmark : AbstractDbTest() {
         val yearAmountOfDataDuration = measureTime {
             val count: Int = 366
             val calendar: Calendar = Calendar.getInstance()
-            for (i in count downTo  1) {
+            for (i in count downTo 1) {
                 val date: DateTime = DateTime.fromTimestamp(calendar.getTimeInMillis())
                 createRates(date, i)
                 createTransaction(date.atMidnight(), 1000)
@@ -71,5 +71,4 @@ class TransactionsTotalCalculatorBenchmark : AbstractDbTest() {
             .rate(1f / count)
             .create()
     }
-
 }

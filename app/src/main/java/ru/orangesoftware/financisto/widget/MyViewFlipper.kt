@@ -8,21 +8,20 @@ import ru.orangesoftware.financisto.app.DependenciesHolder
 import ru.orangesoftware.financisto.utils.Logger
 
 class MyViewFlipper @JvmOverloads constructor(
-	context: Context,
-	attrs: AttributeSet,
-	defStyleAttr: Int = 0,
+    context: Context,
+    attrs: AttributeSet,
+    defStyleAttr: Int = 0,
 ) : ViewFlipper(context, attrs) {
 
-	private val logger: Logger = DependenciesHolder().logger
+    private val logger: Logger = DependenciesHolder().logger
 
-	override fun onDetachedFromWindow() {
-		try {
-			super.onDetachedFromWindow()
-		} catch (e: IllegalArgumentException) {
-			logger.w("Android project issue 6191 workaround.")
-		} finally {
-			super.stopFlipping()
-		}
-	}
-
+    override fun onDetachedFromWindow() {
+        try {
+            super.onDetachedFromWindow()
+        } catch (e: IllegalArgumentException) {
+            logger.w("Android project issue 6191 workaround.")
+        } finally {
+            super.stopFlipping()
+        }
+    }
 }

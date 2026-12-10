@@ -32,5 +32,4 @@ class RecurrencePerformanceTest {
         Timber.i("Generated $start-$end: ${duration.inWholeMilliseconds}ms")
         return dates
     }
-
 }

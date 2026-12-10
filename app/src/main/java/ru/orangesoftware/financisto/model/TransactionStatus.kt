@@ -33,5 +33,5 @@ enum class TransactionStatus(
         R.string.transaction_status_reconciled,
         R.drawable.transaction_status_reconciled_2,
         R.color.reconciled_transaction_color
-    );
+    )
 }

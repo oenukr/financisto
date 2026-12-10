@@ -14,10 +14,10 @@ object TransactionTitleUtils {
         categoryId: Long,
         category: String,
     ): String = if (isSplit(categoryId)) {
-            generateTransactionTitleForSplit(sb, payee, note, location, category)
-        } else {
-            generateTransactionTitleForRegular(sb, payee, note, location, category)
-        }
+        generateTransactionTitleForSplit(sb, payee, note, location, category)
+    } else {
+        generateTransactionTitleForRegular(sb, payee, note, location, category)
+    }
 
     private fun generateTransactionTitleForRegular(
         sb: StringBuilder,
@@ -85,7 +85,6 @@ object TransactionTitleUtils {
         sb.setLength(0)
         return secondPart
     }
-
 
     private fun append(sb: StringBuilder, s: String?) {
         if (!s.isNullOrBlank()) {

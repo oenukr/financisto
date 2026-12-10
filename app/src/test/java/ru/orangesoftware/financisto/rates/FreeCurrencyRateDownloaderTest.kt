@@ -17,9 +17,10 @@ class FreeCurrencyRateDownloaderTest : AbstractRatesDownloaderTest() {
 
     @Mock
     lateinit var logger: Logger
+
     @Mock
     lateinit var clock: Clock
-    
+
     private lateinit var downloader: FreeCurrencyRateDownloader
 
     @Before

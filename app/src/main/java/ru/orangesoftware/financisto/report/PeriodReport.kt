@@ -37,7 +37,7 @@ class PeriodReport(
         LAST_MONTH,
         THIS_AND_LAST_MONTH,
     )
-	private val periods = periodTypes.map { it.calculatePeriod() }.toTypedArray()
+    private val periods = periodTypes.map { it.calculatePeriod() }.toTypedArray()
 
     private lateinit var currentPeriod: Period
 
@@ -80,7 +80,8 @@ class PeriodReport(
     override fun getId(c: Cursor): Long = currentPeriod.type.ordinal.toLong()
 
     // TODO: localize
-    override fun alterName(id: Long, name: String?): String = currentPeriod.type.defaultTitle//currentPeriod.type.titleId.toString()
+    // currentPeriod.type.titleId.toString()
+    override fun alterName(id: Long, name: String?): String = currentPeriod.type.defaultTitle
 //    protected String alterName(long id, String name) {
 //        return context.getString(currentPeriod.getType().titleId);
 //    }

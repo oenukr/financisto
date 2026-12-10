@@ -49,7 +49,7 @@ class RecurrencePattern(@JvmField val frequency: RecurrenceFrequency, @JvmField 
                                             sb.append(";BYDAY=SA,SU;BYSETPOS=$num")
                                         }
                                         else -> {
-                                            //su-sa
+                                            // su-sa
                                             val day = postfix.rfcName
                                             sb.append(";BYDAY=$num$day")
                                         }
@@ -66,7 +66,7 @@ class RecurrencePattern(@JvmField val frequency: RecurrenceFrequency, @JvmField 
     }
 
     fun stateToString(): String {
-        return "${frequency.name}:${params}"
+        return "${frequency.name}:$params"
     }
 
     companion object {

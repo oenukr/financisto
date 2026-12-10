@@ -53,9 +53,9 @@ object Backup {
 
     @JvmField
     val RESTORE_SCRIPTS: Array<String> = arrayOf(
-            "20100114_1158_alter_accounts_types.sql",
-            "20110903_0129_alter_template_splits.sql",
-            "20171230_1852_alter_electronic_account_type.sql",
+        "20100114_1158_alter_accounts_types.sql",
+        "20110903_0129_alter_template_splits.sql",
+        "20171230_1852_alter_electronic_account_type.sql",
     )
 
     @JvmStatic

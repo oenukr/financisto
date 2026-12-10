@@ -4,7 +4,6 @@ package ru.orangesoftware.financisto.adapter
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-
 import ru.orangesoftware.financisto.R
 
 class GenericViewHolder {

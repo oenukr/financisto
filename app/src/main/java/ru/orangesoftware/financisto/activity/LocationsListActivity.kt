@@ -2,7 +2,6 @@
 package ru.orangesoftware.financisto.activity
 
 import android.view.View
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.blotter.BlotterFilter
 import ru.orangesoftware.financisto.filter.Criteria

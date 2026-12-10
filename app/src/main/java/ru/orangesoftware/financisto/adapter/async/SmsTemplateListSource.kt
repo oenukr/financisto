@@ -9,7 +9,7 @@ class SmsTemplateListSource(
     private val db: DatabaseAdapter,
     prepareCursor: Boolean,
 ) : CursorItemSource<SmsTemplate>() {
-    
+
     @Volatile
     private var filter: String? = null
 

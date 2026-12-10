@@ -2,7 +2,6 @@
 package ru.orangesoftware.financisto.utils
 
 import android.content.Context
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.db.DatabaseAdapter
 import ru.orangesoftware.financisto.model.Account
@@ -31,5 +30,4 @@ class IntegrityCheckRunningBalance(private val db: DatabaseAdapter) : IntegrityC
         }
         return false
     }
-
 }

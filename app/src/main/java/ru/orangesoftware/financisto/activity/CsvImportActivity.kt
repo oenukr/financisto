@@ -8,7 +8,6 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.Spinner
 import android.widget.Toast
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.adapter.MyEntityAdapter
 import ru.orangesoftware.financisto.db.DatabaseAdapter

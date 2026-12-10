@@ -104,10 +104,12 @@ val httpClient = module {
     single<HttpClient> {
         HttpClient(get()) {
             install(ContentNegotiation) {
-                json(Json {
-                    ignoreUnknownKeys = true
-                    isLenient = true
-                })
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                        isLenient = true
+                    }
+                )
             }
         }
     } onClose { it?.close() }
@@ -204,7 +206,8 @@ class DependenciesHolder : KoinComponent {
     val databaseAdapter: DatabaseAdapter by inject()
     val databaseHelper: DatabaseHelper by inject()
     val httpClientWrapper: HttpClientWrapper by inject()
-    //Inject the logger
+
+    // Inject the logger
     val logger: Logger by inject()
     val applicationScope: CoroutineScope by inject()
     val appStateSyncController: AppStateSyncController by inject()

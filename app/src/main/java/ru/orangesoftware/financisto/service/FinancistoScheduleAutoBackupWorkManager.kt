@@ -9,7 +9,7 @@ import ru.orangesoftware.financisto.service.DailyAutoBackupScheduler.Companion.s
 class FinancistoScheduleAutoBackupWorkManager(
     context: Context,
     workerParams: WorkerParameters,
-): Worker(context, workerParams) {
+) : Worker(context, workerParams) {
     override fun doWork(): Result {
         scheduleNextAutoBackup(applicationContext)
 

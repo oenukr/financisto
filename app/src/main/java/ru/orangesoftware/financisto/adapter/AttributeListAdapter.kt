@@ -4,7 +4,6 @@ package ru.orangesoftware.financisto.adapter
 import android.content.Context
 import android.database.Cursor
 import android.view.View
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.db.DatabaseAdapter
 import ru.orangesoftware.financisto.model.Attribute

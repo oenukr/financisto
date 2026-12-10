@@ -18,9 +18,7 @@ package greendroid.widget
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
-
 import androidx.core.content.ContextCompat
-
 import java.lang.ref.WeakReference
 
 /**
@@ -50,7 +48,8 @@ open class QuickAction(
         ContextCompat.getDrawable(
             ctx,
             drawableId
-        )!!, ctx.resources.getString(titleId)
+        )!!,
+        ctx.resources.getString(titleId)
     )
 
     var mView: WeakReference<View>? = null

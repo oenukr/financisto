@@ -13,7 +13,7 @@ class IncomeExpenseAmount {
 
     fun add(amount: BigDecimal, forceIncome: Boolean) {
         if (forceIncome || amount.toLong() > 0) {
-            income  = income.add(amount)
+            income = income.add(amount)
         } else {
             expense = expense.add(amount)
         }

@@ -11,17 +11,17 @@ import java.util.Calendar
  * @param value The result value in the given month.
  */
 data class PeriodValue(
-	/**
-	 * The reference month.
-	 */
-	val month: Calendar?,
-	/**
-	 * The result value of the corresponding month.
-	 */
-	val value: Double,
+    /**
+     * The reference month.
+     */
+    val month: Calendar?,
+    /**
+     * The result value of the corresponding month.
+     */
+    val value: Double,
 ) {
-	/**
-	 * @return The reference month in time milliseconds.
-	 */
-	fun getMonthTimeInMillis(): Long = month?.getTimeInMillis() ?: 0
+    /**
+     * @return The reference month in time milliseconds.
+     */
+    fun getMonthTimeInMillis(): Long = month?.getTimeInMillis() ?: 0
 }

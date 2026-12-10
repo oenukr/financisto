@@ -45,10 +45,10 @@ class DailyAutoBackupScheduler(
         val intent: Intent = Intent("ru.orangesoftware.financisto.SCHEDULED_BACKUP")
         intent.setClass(context, ScheduledAlarmReceiver::class.java)
         return PendingIntent.getBroadcast(
-                context,
-                -100,
-                intent,
-                PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context,
+            -100,
+            intent,
+            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
@@ -64,5 +64,4 @@ class DailyAutoBackupScheduler(
         }
         return c.time
     }
-
 }

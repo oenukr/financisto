@@ -29,18 +29,18 @@ class RecurrenceSchedulerIntegrationTest {
         val now = calendar(2026, 2, 9, 12, 0, 0, timeZone)
 
         val recurrenceStr = "2026-02-01T10:00:00~DAILY:interval@1#~INDEFINITELY:"
-        
+
         val t = TransactionInfo().apply {
             id = 1
             recurrence = recurrenceStr
             lastRecurrence = last.timeInMillis
         }
-        
+
         val db = RecurrenceSchedulerTest.FakeDatabaseAdapter(null, arrayListOf(t))
         val scheduler = RecurrenceScheduler(db)
-        
+
         val missed = scheduler.getMissedSchedules(now.timeInMillis)
-        
+
         assertEquals(4, missed.size)
         assertEquals(calendar(2026, 2, 6, 10, 0, 0, timeZone).time, missed[0].dateTime)
         assertEquals(calendar(2026, 2, 7, 10, 0, 0, timeZone).time, missed[1].dateTime)
@@ -55,18 +55,18 @@ class RecurrenceSchedulerIntegrationTest {
         val now = calendar(2026, 3, 1, 12, 0, 0, timeZone)
 
         val recurrenceStr = "2026-01-31T10:00:00~MONTHLY:interval@1#monthly_pattern_0@SPECIFIC_DAY#monthly_pattern_params_0@LAST-DAY#~INDEFINITELY:"
-        
+
         val t = TransactionInfo().apply {
             id = 1
             recurrence = recurrenceStr
             lastRecurrence = last.timeInMillis
         }
-        
+
         val db = RecurrenceSchedulerTest.FakeDatabaseAdapter(null, arrayListOf(t))
         val scheduler = RecurrenceScheduler(db)
-        
+
         val missed = scheduler.getMissedSchedules(now.timeInMillis)
-        
+
         assertEquals(1, missed.size)
         assertEquals(calendar(2026, 2, 28, 10, 0, 0, timeZone).time, missed[0].dateTime)
     }
@@ -78,18 +78,18 @@ class RecurrenceSchedulerIntegrationTest {
         val now = calendar(2026, 3, 16, 12, 0, 0, timeZone)
 
         val recurrenceStr = "2026-01-15T10:00:00~MONTHLY:interval@1#monthly_pattern_0@EVERY_NTH_DAY#monthly_pattern_params_0@15#~INDEFINITELY:"
-        
+
         val t = TransactionInfo().apply {
             id = 1
             recurrence = recurrenceStr
             lastRecurrence = last.timeInMillis
         }
-        
+
         val db = RecurrenceSchedulerTest.FakeDatabaseAdapter(null, arrayListOf(t))
         val scheduler = RecurrenceScheduler(db)
-        
+
         val missed = scheduler.getMissedSchedules(now.timeInMillis)
-        
+
         assertEquals(2, missed.size)
         assertEquals(calendar(2026, 2, 15, 10, 0, 0, timeZone).time, missed[0].dateTime)
         assertEquals(calendar(2026, 3, 15, 10, 0, 0, timeZone).time, missed[1].dateTime)
@@ -102,18 +102,18 @@ class RecurrenceSchedulerIntegrationTest {
         val now = calendar(2026, 2, 10, 12, 0, 0, timeZone)
 
         val recurrenceStr = "2026-02-01T10:00:00~DAILY:interval@1#~STOPS_ON_DATE:date@20260203T000000#"
-        
+
         val t = TransactionInfo().apply {
             id = 1
             recurrence = recurrenceStr
             lastRecurrence = last.timeInMillis
         }
-        
+
         val db = RecurrenceSchedulerTest.FakeDatabaseAdapter(null, arrayListOf(t))
         val scheduler = RecurrenceScheduler(db)
-        
+
         val missed = scheduler.getMissedSchedules(now.timeInMillis)
-        
+
         assertEquals(2, missed.size)
         assertEquals(calendar(2026, 2, 2, 10, 0, 0, timeZone).time, missed[0].dateTime)
         assertEquals(calendar(2026, 2, 3, 10, 0, 0, timeZone).time, missed[1].dateTime)

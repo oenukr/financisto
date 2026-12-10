@@ -25,7 +25,6 @@ import android.widget.AdapterView.OnItemClickListener
 import android.widget.BaseAdapter
 import android.widget.GridView
 import android.widget.TextView
-
 import ru.orangesoftware.financisto.R
 
 /**
@@ -49,10 +48,12 @@ class QuickActionGrid(context: Context) : QuickActionWidget(context) {
     }
 
     override fun populateQuickActions(quickActions: MutableList<QuickAction>) {
-        mGridView.adapter = object: BaseAdapter() {
+        mGridView.adapter = object : BaseAdapter() {
             override fun getView(position: Int, view: View?, parent: ViewGroup?): View =
-                (view as? TextView ?: LayoutInflater.from(context)
-                    .inflate(R.layout.gd_quick_action_grid_item, mGridView, false) as TextView)
+                (
+                    view as? TextView ?: LayoutInflater.from(context)
+                        .inflate(R.layout.gd_quick_action_grid_item, mGridView, false) as TextView
+                    )
                     .apply {
                         text = quickActions[position].title
                         setCompoundDrawablesWithIntrinsicBounds(

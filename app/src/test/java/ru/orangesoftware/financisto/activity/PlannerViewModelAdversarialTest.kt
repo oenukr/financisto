@@ -53,7 +53,9 @@ class PlannerViewModelAdversarialTest : AbstractDbTest() {
                     job1Started.countDown()
                     job1Proceed.await(5, TimeUnit.SECONDS)
                 }
-                return MatrixCursor(arrayOf("_id", "from_account_id", "to_account_id", "from_amount", "to_amount", "datetime"))
+                return MatrixCursor(
+                    arrayOf("_id", "from_account_id", "to_account_id", "from_amount", "to_amount", "datetime")
+                )
             }
 
             override fun getAllScheduledTransactions(): ArrayList<ru.orangesoftware.financisto.model.TransactionInfo> {
@@ -118,7 +120,9 @@ class PlannerViewModelAdversarialTest : AbstractDbTest() {
                     job1Started.countDown()
                     job1Proceed.await(5, TimeUnit.SECONDS)
                 }
-                return MatrixCursor(arrayOf("_id", "from_account_id", "to_account_id", "from_amount", "to_amount", "datetime"))
+                return MatrixCursor(
+                    arrayOf("_id", "from_account_id", "to_account_id", "from_amount", "to_amount", "datetime")
+                )
             }
 
             override fun getAllScheduledTransactions(): ArrayList<ru.orangesoftware.financisto.model.TransactionInfo> {

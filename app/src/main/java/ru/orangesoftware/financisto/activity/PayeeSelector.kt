@@ -4,7 +4,6 @@ package ru.orangesoftware.financisto.activity
 import android.app.Activity
 import android.widget.ArrayAdapter
 import android.widget.ListAdapter
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.db.MyEntityManager
 import ru.orangesoftware.financisto.model.Payee
@@ -16,7 +15,7 @@ class PayeeSelector<A : AbstractActivity> @JvmOverloads constructor(
     entityManager: MyEntityManager,
     layout: ActivityLayout,
     emptyId: Int = R.string.no_payee,
-) : MyEntitySelector<Payee,A>(
+) : MyEntitySelector<Payee, A>(
     Payee::class.java,
     activity,
     entityManager,

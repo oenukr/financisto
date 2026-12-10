@@ -19,9 +19,10 @@ object DatabaseUtils {
     @JvmStatic
     fun rawFetchLong(db: SQLiteDatabase, query: String, selectionArgs: Array<String>, defaultValue: Long): Long {
         db.rawQuery(query, selectionArgs).use { c ->
-            if (c.moveToFirst())
+            if (c.moveToFirst()) {
                 return c.getLong(0)
             }
+        }
         return defaultValue
     }
 
@@ -41,7 +42,7 @@ object DatabaseUtils {
     }
 
     @JvmStatic
-    fun <T : MyEntity>  cursorToList(c: Cursor, f: EntitySupplier<T>): List< T> {
+    fun <T : MyEntity> cursorToList(c: Cursor, f: EntitySupplier<T>): List<T> {
         // todo.mb: consider implementing limit here, e.g. 1000 items max to prevent memory issues
         val res = mutableListOf<T>()
         while (c.moveToNext()) {

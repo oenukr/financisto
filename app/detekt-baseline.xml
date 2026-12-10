@@ -2,97 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ArgumentListWrapping:BiometricPromptUtils.kt:BiometricPromptUtils$)</ID>
-    <ID>ArgumentListWrapping:BiometricPromptUtils.kt:BiometricPromptUtils$R</ID>
-    <ID>ArgumentListWrapping:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$)</ID>
-    <ID>ArgumentListWrapping:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$amount</ID>
-    <ID>ArgumentListWrapping:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$categories</ID>
-    <ID>ArgumentListWrapping:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$currency</ID>
-    <ID>ArgumentListWrapping:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$projects</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:"</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:)</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:DatabaseHelper</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:accountId</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:arrayOf</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:id</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:null</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:sa</ID>
-    <ID>ArgumentListWrapping:DatabaseMappers.kt:transactionId</ID>
-    <ID>ArgumentListWrapping:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$)</ID>
-    <ID>ArgumentListWrapping:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$R</ID>
-    <ID>ArgumentListWrapping:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$applicationContext</ID>
-    <ID>ArgumentListWrapping:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$count</ID>
-    <ID>ArgumentListWrapping:GraphWidget.kt:)</ID>
-    <ID>ArgumentListWrapping:GraphWidget.kt:Modifier</ID>
-    <ID>ArgumentListWrapping:GraphWidget.kt:amount</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.Companion$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.Companion$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.Companion$activity</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.Companion$null</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.Companion$true</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.DROPBOX_BACKUP$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.DROPBOX_BACKUP$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.DROPBOX_RESTORE$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.DROPBOX_RESTORE$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$Intent</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$activity</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$intent</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$ACTIVITY_CHANGE_PREFERENCES</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$Intent</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$PreferencesActivity</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$activity</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_RESTORE$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_RESTORE$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_RESTORE$activity</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_RESTORE$null</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_RESTORE$true</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_SCHEDULED_TRANSACTIONS$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MENU_SCHEDULED_TRANSACTIONS$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MenuEntities.SMS_TEMPLATES$)</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MenuEntities.SMS_TEMPLATES$Manifest</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MenuEntities.SMS_TEMPLATES$R</ID>
-    <ID>ArgumentListWrapping:MenuListItem.kt:MenuListItem.MenuEntities.SMS_TEMPLATES$SmsDragListActivity</ID>
-    <ID>ArgumentListWrapping:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$"</ID>
-    <ID>ArgumentListWrapping:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$)</ID>
-    <ID>ArgumentListWrapping:PinActivity.kt:PinActivity$)</ID>
-    <ID>ArgumentListWrapping:PinActivity.kt:PinActivity$applicationContext</ID>
-    <ID>ArgumentListWrapping:PinActivity.kt:PinActivity$this</ID>
-    <ID>ArgumentListWrapping:PlannerViewModelAdversarialTest.kt:PlannerViewModelAdversarialTest.&lt;no name provided&gt;$"</ID>
-    <ID>ArgumentListWrapping:PlannerViewModelAdversarialTest.kt:PlannerViewModelAdversarialTest.&lt;no name provided&gt;$)</ID>
-    <ID>ArgumentListWrapping:PlannerViewModelAdversarialTest.kt:PlannerViewModelAdversarialTest.&lt;no name provided&gt;$arrayOf</ID>
-    <ID>ArgumentListWrapping:QuickAction.kt:QuickAction$ctx</ID>
-    <ID>ArgumentListWrapping:RateNode.kt:RateNode$"</ID>
-    <ID>ArgumentListWrapping:RateNode.kt:RateNode$)</ID>
-    <ID>ArgumentListWrapping:RateNode.kt:RateNode$currencyFrom</ID>
-    <ID>ArgumentListWrapping:RateNode.kt:RateNode$currencyTo</ID>
-    <ID>ArgumentListWrapping:RateNode.kt:RateNode$nf</ID>
-    <ID>ArgumentListWrapping:RateNode.kt:RateNode$r</ID>
-    <ID>ArgumentListWrapping:RecurrencePeriod.kt:RecurrencePeriod$day</ID>
-    <ID>ArgumentListWrapping:RecurrencePeriod.kt:RecurrencePeriod$minute</ID>
-    <ID>ArgumentListWrapping:RecurrencePeriod.kt:RecurrencePeriod$month</ID>
-    <ID>ArgumentListWrapping:RecurrencePeriod.kt:RecurrencePeriod$second</ID>
-    <ID>ArgumentListWrapping:RequestPermission.kt:RequestPermission$)</ID>
-    <ID>ArgumentListWrapping:RequestPermission.kt:RequestPermission$Manifest</ID>
-    <ID>ArgumentListWrapping:RequestPermission.kt:RequestPermission$ctx</ID>
-    <ID>ArgumentListWrapping:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$)</ID>
-    <ID>ArgumentListWrapping:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$anyUrl</ID>
-    <ID>ChainWrapping:NumberPickerButton.kt:NumberPickerButton$||</ID>
-    <ID>CommentSpacing:CsvExportActivity.kt:CsvExportActivity$//findViewById&lt;CheckBox&gt;(R.id.checkboxExportSplits)</ID>
-    <ID>CommentSpacing:JavaAppKoin.kt:DependenciesHolder$//Inject the logger</ID>
-    <ID>CommentSpacing:LocationsReport.kt:LocationsReport$// if (id == 0L) context.getString(R.string.no_fix) else name ?: ""</ID>
-    <ID>CommentSpacing:PeriodReport.kt:PeriodReport$//currentPeriod.type.titleId.toString()</ID>
-    <ID>CommentSpacing:PicturesUtil.kt:PicturesUtil$//.override(320, 320)</ID>
-    <ID>CommentSpacing:RecurrenceFrequency.kt:RecurrenceFrequency$//YEARLY(R.string.recur_interval_yearly); </ID>
-    <ID>CommentSpacing:RecurrenceFrequency.kt:RecurrenceFrequency.GEEKY$//SEMI_MONTHLY(R.string.recur_interval_semi_monthly),</ID>
-    <ID>CommentSpacing:RecurrencePattern.kt:RecurrencePattern$//su-sa</ID>
-    <ID>CommentSpacing:TransparentLayout.kt:TransparentLayout$//gray</ID>
     <ID>CommentWrapping:SearchFilterTextWatcherListener.kt:SearchFilterTextWatcherListener$/*UI thread*/</ID>
-    <ID>CommentWrapping:TransparentLayout.kt:TransparentLayout$0F</ID>
-    <ID>CommentWrapping:TransparentLayout.kt:TransparentLayout$measuredHeight</ID>
-    <ID>CommentWrapping:TransparentLayout.kt:TransparentLayout$measuredWidth</ID>
     <ID>CyclomaticComplexMethod:DatabaseMappers.kt:fun Cursor.toTransactionInfo: TransactionInfo</ID>
     <ID>CyclomaticComplexMethod:RecurrencePattern.kt:RecurrencePattern$fun toRRuleString: String</ID>
     <ID>CyclomaticComplexMethod:TransactionsListAdapter.kt:TransactionsListAdapter$override fun bindView</ID>
@@ -103,7 +13,6 @@
     <ID>EmptyFunctionBlock:CsvExportActivity.kt:CsvExportActivity${ }</ID>
     <ID>EmptyFunctionBlock:DateRecurrenceIterator.kt:DateRecurrenceIterator.EmptyRecurrenceProcessor${}</ID>
     <ID>EmptyFunctionBlock:ExchangeRatesListActivity.kt:ExchangeRatesListActivity.&lt;no name provided&gt;${}</ID>
-    <ID>EmptyFunctionBlock:PinActivity.kt:PinActivity${}</ID>
     <ID>EmptyFunctionBlock:PlannerActivity.kt:PlannerActivity${}</ID>
     <ID>EmptyFunctionBlock:RateNode.kt:RateNode.&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:RecurrenceProcessorTest.kt:RecurrenceProcessorTest.&lt;no name provided&gt;${}</ID>
@@ -115,106 +24,8 @@
     <ID>EnumNaming:ExchangeRateProviderFactory.kt:ExchangeRateProviderFactory$freeCurrency</ID>
     <ID>EnumNaming:ExchangeRateProviderFactory.kt:ExchangeRateProviderFactory$openexchangerates</ID>
     <ID>EnumNaming:ExchangeRateProviderFactory.kt:ExchangeRateProviderFactory$webservicex</ID>
-    <ID>FinalNewline:DateRecurrenceIterator.kt:DateRecurrenceIterator$}</ID>
-    <ID>FinalNewline:FreeCurrencyRateDownloader.kt:FreeCurrencyRateDownloader$}</ID>
-    <ID>FinalNewline:OpenExchangeRatesDownloader.kt:OpenExchangeRatesDownloader$}</ID>
-    <ID>FinalNewline:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$}</ID>
-    <ID>FinalNewline:RecurrenceSchedulerIntegrationTest.kt:RecurrenceSchedulerIntegrationTest$}</ID>
-    <ID>FinalNewline:WebserviceXConversionRateDownloader.kt:WebserviceXConversionRateDownloader$}</ID>
     <ID>ForbiddenComment:PeriodReport.kt:PeriodReport$// TODO: localize</ID>
     <ID>FunctionOnlyReturningConstant:CursorItemSource.kt:CursorItemSource$protected fun itemOnError: T?</ID>
-    <ID>ImportOrdering:AbstractBlotterListAdapter.kt:import</ID>
-    <ID>ImportOrdering:AbstractGenericListAdapter.kt:import</ID>
-    <ID>ImportOrdering:ActivityLayoutListener.kt:import</ID>
-    <ID>ImportOrdering:AttributeListActivity.kt:import</ID>
-    <ID>ImportOrdering:AttributeListAdapter.kt:import</ID>
-    <ID>ImportOrdering:AttributeViewFactory.kt:import</ID>
-    <ID>ImportOrdering:BlotterOperations.kt:import</ID>
-    <ID>ImportOrdering:CategoryListAdapter.kt:import</ID>
-    <ID>ImportOrdering:CommonSwipeRefreshLayout.kt:import</ID>
-    <ID>ImportOrdering:CsvExportOptions.kt:import</ID>
-    <ID>ImportOrdering:CsvImportActivity.kt:import</ID>
-    <ID>ImportOrdering:DateUtils.kt:import</ID>
-    <ID>ImportOrdering:FilterState.kt:import</ID>
-    <ID>ImportOrdering:FuturePlanner.kt:import</ID>
-    <ID>ImportOrdering:GenericViewHolder.kt:import</ID>
-    <ID>ImportOrdering:IntegrityCheckRunningBalance.kt:import</ID>
-    <ID>ImportOrdering:LocationSelector.kt:import</ID>
-    <ID>ImportOrdering:LocationsListActivity.kt:import</ID>
-    <ID>ImportOrdering:MyQuickAction.kt:import</ID>
-    <ID>ImportOrdering:NumberPickerButton.kt:import</ID>
-    <ID>ImportOrdering:PayeeSelector.kt:import</ID>
-    <ID>ImportOrdering:PicturesUtil.kt:import</ID>
-    <ID>ImportOrdering:PinDialogPreference.kt:import</ID>
-    <ID>ImportOrdering:PinProtection.kt:import</ID>
-    <ID>ImportOrdering:ProjectListActivity.kt:import</ID>
-    <ID>ImportOrdering:ProjectSelector.kt:import</ID>
-    <ID>ImportOrdering:QuickAction.kt:import</ID>
-    <ID>ImportOrdering:QuickActionGrid.kt:import</ID>
-    <ID>ImportOrdering:RateNodeOwner.kt:import</ID>
-    <ID>ImportOrdering:SummaryEntityListAdapter.kt:import</ID>
-    <ID>ImportOrdering:TemplateListAdapter.kt:import</ID>
-    <ID>ImportOrdering:TransactionAttribute.kt:import</ID>
-    <ID>ImportOrdering:UiUtils.kt:import</ID>
-    <ID>Indentation:AbstractBlotterListAdapter.kt:AbstractBlotterListAdapter$ </ID>
-    <ID>Indentation:AbstractGenericListAdapter.kt:AbstractGenericListAdapter$ </ID>
-    <ID>Indentation:ActivityLayoutListener.kt:ActivityLayoutListener$ </ID>
-    <ID>Indentation:Amount.kt:Amount$ </ID>
-    <ID>Indentation:AttributeListActivity.kt:AttributeListActivity$ </ID>
-    <ID>Indentation:Backup.kt:Backup$ </ID>
-    <ID>Indentation:BaseExchangeRateDownloaderTest.kt:BaseExchangeRateDownloaderTest.&lt;no name provided&gt;$ </ID>
-    <ID>Indentation:BiometricPromptUtils.kt:BiometricPromptUtils$ </ID>
-    <ID>Indentation:BlotterFilter.kt:BlotterFilter$ </ID>
-    <ID>Indentation:BudgetViewHolder.kt:BudgetViewHolder$ </ID>
-    <ID>Indentation:CardIssuer.kt:CardIssuer$ </ID>
-    <ID>Indentation:CategoryByPeriodReport.kt:CategoryByPeriodReport$ </ID>
-    <ID>Indentation:CategoryByPeriodReport.kt:CategoryByPeriodReport$}</ID>
-    <ID>Indentation:CategoryListAdapter.kt:CategoryListAdapter$ </ID>
-    <ID>Indentation:CategoryReportAll.kt:CategoryReportAll$ </ID>
-    <ID>Indentation:CurrencyListAdapter.kt:CurrencyListAdapter$ </ID>
-    <ID>Indentation:DailyAutoBackupScheduler.kt:DailyAutoBackupScheduler$ </ID>
-    <ID>Indentation:Database.kt:Database$ </ID>
-    <ID>Indentation:DatabaseExport.kt:DatabaseExport$ </ID>
-    <ID>Indentation:DatabaseUtils.kt:DatabaseUtils$ </ID>
-    <ID>Indentation:DateUtils.kt:DateUtils$ </ID>
-    <ID>Indentation:ElectronicPaymentType.kt:ElectronicPaymentType$ </ID>
-    <ID>Indentation:EntityEnum.kt:EntityEnum$ </ID>
-    <ID>Indentation:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$ </ID>
-    <ID>Indentation:GraphWidget.kt: </ID>
-    <ID>Indentation:KoinInjectionTest.kt:KoinInjectionTest$ </ID>
-    <ID>Indentation:LocalizableEnum.kt:LocalizableEnum$ </ID>
-    <ID>Indentation:LocationsReport.kt:LocationsReport$ </ID>
-    <ID>Indentation:MenuItemInfo.kt:MenuItemInfo$ </ID>
-    <ID>Indentation:MultiChoiceItem.kt:MultiChoiceItem$ </ID>
-    <ID>Indentation:MyEntityAdapter.kt:MyEntityAdapter$ </ID>
-    <ID>Indentation:MyQuickAction.kt:MyQuickAction$ </ID>
-    <ID>Indentation:MyViewFlipper.kt:MyViewFlipper$ </ID>
-    <ID>Indentation:NotificationOptions.kt:NotificationOptions$ </ID>
-    <ID>Indentation:NotificationOptions.kt:NotificationOptions.Companion$ </ID>
-    <ID>Indentation:NotificationOptions.kt:NotificationOptions.LedColor$ </ID>
-    <ID>Indentation:NotificationOptions.kt:NotificationOptions.VibrationPattern$ </ID>
-    <ID>Indentation:NumberPickerButton.kt:NumberPickerButton$ </ID>
-    <ID>Indentation:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$ </ID>
-    <ID>Indentation:PayeesReport.kt:PayeesReport$ </ID>
-    <ID>Indentation:PeriodReport.kt:PeriodReport$ </ID>
-    <ID>Indentation:PeriodValue.kt:PeriodValue$ </ID>
-    <ID>Indentation:PinDialogPreference.kt:PinDialogPreference$ </ID>
-    <ID>Indentation:ProjectsReport.kt:ProjectsReport$ </ID>
-    <ID>Indentation:Recurrence.kt:Recurrence$ </ID>
-    <ID>Indentation:RecurrenceFrequency.kt:RecurrenceFrequency$ </ID>
-    <ID>Indentation:RecurrenceFrequency.kt:RecurrenceFrequency.GEEKY$ </ID>
-    <ID>Indentation:RecurrenceProcessorTest.kt:RecurrenceProcessorTest.&lt;no name provided&gt;$ </ID>
-    <ID>Indentation:RecurrenceUntil.kt:RecurrenceUntil$ </ID>
-    <ID>Indentation:RecurrenceView.kt:RecurrenceView$ </ID>
-    <ID>Indentation:RefreshSupportedActivity.kt:RefreshSupportedActivity$ </ID>
-    <ID>Indentation:RestoredTransaction.kt:RestoredTransaction$ </ID>
-    <ID>Indentation:SummaryEntityEnum.kt:SummaryEntityEnum$ </ID>
-    <ID>Indentation:SystemAttribute.kt:SystemAttribute$ </ID>
-    <ID>Indentation:SystemAttribute.kt:SystemAttribute.Companion$ </ID>
-    <ID>Indentation:TemplateListAdapter.kt:TemplateListAdapter$ </ID>
-    <ID>Indentation:TransactionTitleUtils.kt:TransactionTitleUtils$ </ID>
-    <ID>Indentation:TransparentLayout.kt:TransparentLayout$ </ID>
-    <ID>Indentation:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$ </ID>
     <ID>LongMethod:GraphWidget.kt:@Composable fun GraphComposable</ID>
     <ID>LongMethod:TransactionsListAdapter.kt:TransactionsListAdapter$override fun bindView</ID>
     <ID>MagicNumber:CurrencyListAdapter.kt:CurrencyListAdapter$100000</ID>
@@ -251,156 +62,25 @@
     <ID>MagicNumber:TimePreference.kt:TimePreference$100</ID>
     <ID>MagicNumber:TransparentLayout.kt:TransparentLayout$5F</ID>
     <ID>MaxLineLength:Backup.kt:Backup$"split"</ID>
-    <ID>MaxLineLength:BiometricPromptUtils.kt:BiometricPromptUtils$BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -&gt; context.getString(R.string.fingerprint_unavailable_enrolled_fingerprints)</ID>
-    <ID>MaxLineLength:BiometricPromptUtils.kt:BiometricPromptUtils$BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED -&gt; context.getString(R.string.fingerprint_security_update_required)</ID>
-    <ID>MaxLineLength:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$val b3 = createBudget(currency = foreignCurrency, amount = 800L, categories = catA.id.toString(), projects = null)</ID>
-    <ID>MaxLineLength:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$val bForeign = createBudget(currency = foreignCurrency, amount = 500L, categories = catA.id.toString(), projects = null)</ID>
-    <ID>MaxLineLength:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$val bHome = createBudget(currency = homeCurrency, amount = 1000L, categories = catA.id.toString(), projects = null)</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query("V_TRANSACTION_ATTRIBUTES", null, "_id=? AND attribute_id=?", arrayOf(transactionId.toString(), sa.id.toString()), null, null, null)</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query("V_TRANSACTION_ATTRIBUTES", null, "_id=? AND attribute_id&gt;=0", arrayOf(transactionId.toString()), null, null, "attribute_name ASC")</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query(DatabaseHelper.SMS_TEMPLATES_TABLE, DatabaseHelper.SmsTemplateColumns.NORMAL_PROJECTION, "_id=?", arrayOf(id.toString()), null, null, null)</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query(DatabaseHelper.TRANSACTION_TABLE, null, "from_account_id=? AND parent_id=0", arrayOf(accountId.toString()), null, null, "datetime DESC")</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query(DatabaseHelper.TRANSACTION_TABLE, null, "is_template=2 AND parent_id=0", null, null, null, null)</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query(DatabaseHelper.TRANSACTION_TABLE, null, "parent_id=?", arrayOf(transactionId.toString()), null, null, null)</ID>
-    <ID>MaxLineLength:DatabaseMappers.kt:db().query(DatabaseHelper.V_CATEGORY, DatabaseHelper.CategoryViewColumns.NORMAL_PROJECTION, "_id=?", arrayOf(id.toString()), null, null, null)</ID>
     <ID>MaxLineLength:DatabaseMappers.kt:fun</ID>
-    <ID>MaxLineLength:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$val text: String = getString(applicationContext, R.string.scheduled_transactions_have_been_restored).format(count)</ID>
     <ID>MaxLineLength:FreeCurrencyRateDownloader.kt:FreeCurrencyRateDownloader$return "https://freecurrencyrates.com/api/action.php?s=fcr&amp;iso=${toCurrency.name}&amp;f=${fromCurrency.name}&amp;v=1&amp;do=cvals"</ID>
-    <ID>MaxLineLength:GraphWidget.kt:(abs(amount.toFloat()) / maxAmount * (width - (style.textDy * 5) - maxAmountWidth))</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.Companion$val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.csv_export_inprogress), true)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.Companion$val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.csv_import_inprogress), true)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.Companion$val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.integrity_fix_in_progress), true)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.Companion$val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.qif_export_inprogress), true)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.Companion$val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.qif_import_inprogress), true)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.DROPBOX_BACKUP$DROPBOX_BACKUP</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.DROPBOX_RESTORE$DROPBOX_RESTORE</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.backup_database_to_title)))</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$activity.startActivityForResult(Intent(activity, PreferencesActivity::class.java), ACTIVITY_CHANGE_PREFERENCES)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.MENU_RESTORE$val d = ProgressDialog.show(activity, null, activity.getString(R.string.restore_database_inprogress), true)</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.MENU_SCHEDULED_TRANSACTIONS$MENU_SCHEDULED_TRANSACTIONS</ID>
-    <ID>MaxLineLength:MenuListItem.kt:MenuListItem.MenuEntities$SMS_TEMPLATES : MenuEntities</ID>
-    <ID>MaxLineLength:PeriodReport.kt:PeriodReport$override</ID>
-    <ID>MaxLineLength:PinActivity.kt:PinActivity$}</ID>
-    <ID>MaxLineLength:PlannerViewModelAdversarialTest.kt:PlannerViewModelAdversarialTest.&lt;no name provided&gt;$return MatrixCursor(arrayOf("_id", "from_account_id", "to_account_id", "from_amount", "to_amount", "datetime"))</ID>
-    <ID>MaxLineLength:RateNode.kt:RateNode$sb.append("1").append(currencyFrom.name).append("=").append(nf.format(r)).append(currencyTo.name).append(", ")</ID>
     <ID>MaxLineLength:RecurrencePattern.kt:RecurrencePattern$val everyNthDay = state[RecurrenceViewFactory.P_MONTHLY_PATTERN_PARAMS + "_0"]?.toIntOrNull() ?: 1</ID>
     <ID>MaxLineLength:RecurrenceSchedulerIntegrationTest.kt:RecurrenceSchedulerIntegrationTest$val recurrenceStr = "2026-01-15T10:00:00~MONTHLY:interval@1#monthly_pattern_0@EVERY_NTH_DAY#monthly_pattern_params_0@15#~INDEFINITELY:"</ID>
     <ID>MaxLineLength:RecurrenceSchedulerIntegrationTest.kt:RecurrenceSchedulerIntegrationTest$val recurrenceStr = "2026-01-31T10:00:00~MONTHLY:interval@1#monthly_pattern_0@SPECIFIC_DAY#monthly_pattern_params_0@LAST-DAY#~INDEFINITELY:"</ID>
-    <ID>MaxLineLength:RequestPermission.kt:RequestPermission$if</ID>
     <ID>MaxLineLength:TransactionsListAdapter.kt:TransactionsListAdapter$DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY</ID>
     <ID>MaxLineLength:WebserviceXConversionRateDownloader.kt:WebserviceXConversionRateDownloader$return "https://www.webservicex.net/CurrencyConvertor.asmx/ConversionRate?FromCurrency=${fromCurrency.name}&amp;ToCurrency=${toCurrency.name}"</ID>
     <ID>MaxLineLength:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$"Something wrong with the exchange rates provider. Response from the service - System.IO.IOException: There is not enough space on the disk."</ID>
     <ID>MaximumLineLength:Backup.kt:Backup$/* todo: seems not used, found only in old 20110422_0051_create_split_table.sql, should be removed then */</ID>
-    <ID>MaximumLineLength:BiometricPromptUtils.kt:BiometricPromptUtils$fingerprint_security_update_required</ID>
-    <ID>MaximumLineLength:BiometricPromptUtils.kt:BiometricPromptUtils$fingerprint_unavailable_enrolled_fingerprints</ID>
-    <ID>MaximumLineLength:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$ </ID>
-    <ID>MaximumLineLength:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$null</ID>
     <ID>MaximumLineLength:DatabaseMappers.kt: </ID>
-    <ID>MaximumLineLength:DatabaseMappers.kt:(</ID>
-    <ID>MaximumLineLength:DatabaseMappers.kt:)</ID>
-    <ID>MaximumLineLength:DatabaseMappers.kt:-&gt;</ID>
-    <ID>MaximumLineLength:DatabaseMappers.kt:?</ID>
     <ID>MaximumLineLength:DatabaseMappers.kt:ArrayList</ID>
-    <ID>MaximumLineLength:DatabaseMappers.kt:null</ID>
-    <ID>MaximumLineLength:DatabaseMappers.kt:toString</ID>
-    <ID>MaximumLineLength:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$count</ID>
     <ID>MaximumLineLength:FreeCurrencyRateDownloader.kt:FreeCurrencyRateDownloader$&amp;v=1&amp;do=cvals</ID>
-    <ID>MaximumLineLength:GraphWidget.kt:coerceAtLeast</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.Companion$ </ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.Companion$integrity_fix_in_progress</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.DROPBOX_BACKUP$actionbar_dropbox</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.DROPBOX_RESTORE$drawable</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$backup_database_to_title</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.MENU_PREFERENCES$ACTIVITY_CHANGE_PREFERENCES</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.MENU_RESTORE$restore_database_inprogress</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.MENU_SCHEDULED_TRANSACTIONS$actionbar_calendar</ID>
-    <ID>MaximumLineLength:MenuListItem.kt:MenuListItem.MenuEntities.SMS_TEMPLATES$permission</ID>
-    <ID>MaximumLineLength:PeriodReport.kt:PeriodReport$//currentPeriod.type.titleId.toString()</ID>
-    <ID>MaximumLineLength:PinActivity.kt:PinActivity$this</ID>
-    <ID>MaximumLineLength:PlannerViewModelAdversarialTest.kt:PlannerViewModelAdversarialTest.&lt;no name provided&gt;$datetime</ID>
-    <ID>MaximumLineLength:RateNode.kt:RateNode$"</ID>
     <ID>MaximumLineLength:RecurrencePattern.kt:RecurrencePattern$)</ID>
     <ID>MaximumLineLength:RecurrenceSchedulerIntegrationTest.kt:RecurrenceSchedulerIntegrationTest$2026-01-15T10:00:00~MONTHLY:interval@1#monthly_pattern_0@EVERY_NTH_DAY#monthly_pattern_params_0@15#~INDEFINITELY:</ID>
     <ID>MaximumLineLength:RecurrenceSchedulerIntegrationTest.kt:RecurrenceSchedulerIntegrationTest$2026-01-31T10:00:00~MONTHLY:interval@1#monthly_pattern_0@SPECIFIC_DAY#monthly_pattern_params_0@LAST-DAY#~INDEFINITELY:</ID>
-    <ID>MaximumLineLength:RequestPermission.kt:RequestPermission$PERMISSION_GRANTED</ID>
     <ID>MaximumLineLength:TransactionsListAdapter.kt:TransactionsListAdapter$FORMAT_SHOW_WEEKDAY</ID>
     <ID>MaximumLineLength:WebserviceXConversionRateDownloader.kt:WebserviceXConversionRateDownloader$&amp;ToCurrency=</ID>
-    <ID>MultiLineIfElse:DatabaseExport.kt:DatabaseExport$"</ID>
-    <ID>MultiLineIfElse:DatabaseUtils.kt:DatabaseUtils$return</ID>
-    <ID>MultiLineIfElse:RequestPermission.kt:RequestPermission$return</ID>
-    <ID>MultiLineIfElse:SmsTemplateListAsyncAdapter.kt:SmsTemplateListAsyncAdapter$"</ID>
     <ID>NestedBlockDepth:DatabaseExport.kt:DatabaseExport$private fun exportTable</ID>
     <ID>NestedBlockDepth:RecurrencePattern.kt:RecurrencePattern$fun toRRuleString: String</ID>
-    <ID>NewLineAtEndOfFile:DateRecurrenceIterator.kt:ru.orangesoftware.financisto.recur.DateRecurrenceIterator.kt</ID>
-    <ID>NewLineAtEndOfFile:FreeCurrencyRateDownloader.kt:ru.orangesoftware.financisto.rates.FreeCurrencyRateDownloader.kt</ID>
-    <ID>NewLineAtEndOfFile:OpenExchangeRatesDownloader.kt:ru.orangesoftware.financisto.rates.OpenExchangeRatesDownloader.kt</ID>
-    <ID>NewLineAtEndOfFile:OpenExchangeRatesDownloaderTest.kt:ru.orangesoftware.financisto.rates.OpenExchangeRatesDownloaderTest.kt</ID>
-    <ID>NewLineAtEndOfFile:RecurrenceSchedulerIntegrationTest.kt:ru.orangesoftware.financisto.service.RecurrenceSchedulerIntegrationTest.kt</ID>
-    <ID>NewLineAtEndOfFile:WebserviceXConversionRateDownloader.kt:ru.orangesoftware.financisto.rates.WebserviceXConversionRateDownloader.kt</ID>
-    <ID>NoBlankLineBeforeRbrace:AccountListTotalsDetailsActivity.kt:AccountListTotalsDetailsActivity$ </ID>
-    <ID>NoBlankLineBeforeRbrace:ActivityLayoutListener.kt:ActivityLayoutListener$ </ID>
-    <ID>NoBlankLineBeforeRbrace:Amount.kt:Amount$ </ID>
-    <ID>NoBlankLineBeforeRbrace:DailyAutoBackupScheduler.kt:DailyAutoBackupScheduler$ </ID>
-    <ID>NoBlankLineBeforeRbrace:IntegrityCheckAutobackup.kt:IntegrityCheckAutobackup$ </ID>
-    <ID>NoBlankLineBeforeRbrace:IntegrityCheckRunningBalance.kt:IntegrityCheckRunningBalance$ </ID>
-    <ID>NoBlankLineBeforeRbrace:IntegrityFix.kt:IntegrityFix$ </ID>
-    <ID>NoBlankLineBeforeRbrace:MyViewFlipper.kt:MyViewFlipper$ </ID>
-    <ID>NoBlankLineBeforeRbrace:NotificationOptions.kt:NotificationOptions$ </ID>
-    <ID>NoBlankLineBeforeRbrace:RecurrencePerformanceTest.kt:RecurrencePerformanceTest$ </ID>
-    <ID>NoBlankLineBeforeRbrace:TransactionsTotalCalculatorBenchmark.kt:TransactionsTotalCalculatorBenchmark$ </ID>
-    <ID>NoBlankLineBeforeRbrace:UiUtils.kt:UiUtils$ </ID>
-    <ID>NoConsecutiveBlankLines:AbstractBlotterListAdapter.kt:AbstractBlotterListAdapter$ </ID>
-    <ID>NoConsecutiveBlankLines:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$ </ID>
-    <ID>NoConsecutiveBlankLines:ItemTouchHelperAdapter.kt:ItemTouchHelperAdapter$ </ID>
-    <ID>NoConsecutiveBlankLines:ItemTouchHelperViewHolder.kt:ItemTouchHelperViewHolder$ </ID>
-    <ID>NoConsecutiveBlankLines:PinActivity.kt:PinActivity$ </ID>
-    <ID>NoConsecutiveBlankLines:QifUtils.kt: </ID>
-    <ID>NoConsecutiveBlankLines:ScheduledAlarmReceiver.kt:ScheduledAlarmReceiver$ </ID>
-    <ID>NoConsecutiveBlankLines:TransactionTitleUtils.kt:TransactionTitleUtils$ </ID>
-    <ID>NoEmptyFirstLineInMethodBlock:KoinInjectionTest.kt:KoinInjectionTest$ </ID>
-    <ID>NoMultipleSpaces:BlotterTotalsDetailsActivity.kt:BlotterTotalsDetailsActivity$ </ID>
-    <ID>NoMultipleSpaces:BudgetListTotalsDetailsActivity.kt:BudgetListTotalsDetailsActivity$ </ID>
-    <ID>NoMultipleSpaces:DatabaseUtils.kt:DatabaseUtils$ </ID>
-    <ID>NoMultipleSpaces:IncomeExpenseAmount.kt:IncomeExpenseAmount$ </ID>
-    <ID>NoMultipleSpaces:NotificationOptions.kt:NotificationOptions.LedColor$ </ID>
-    <ID>NoMultipleSpaces:RecurrenceFrequency.kt:RecurrenceFrequency$ </ID>
-    <ID>NoMultipleSpaces:TransactionsTotalCalculatorBenchmark.kt:TransactionsTotalCalculatorBenchmark$ </ID>
-    <ID>NoSemicolons:AccountType.kt:AccountType.OTHER$;</ID>
-    <ID>NoSemicolons:CardIssuer.kt:CardIssuer.UNIONPAY$;</ID>
-    <ID>NoSemicolons:CommonSwipeRefreshLayout.kt:CommonSwipeRefreshLayout$;</ID>
-    <ID>NoSemicolons:ElectronicPaymentType.kt:ElectronicPaymentType.YANDEX_MONEY$;</ID>
-    <ID>NoSemicolons:MenuListItem.kt:MenuListItem.ImportExportEntities.QIF_IMPORT$;</ID>
-    <ID>NoSemicolons:MenuListItem.kt:MenuListItem.MenuEntities.LOCATIONS$;</ID>
-    <ID>NoSemicolons:NotificationOptions.kt:NotificationOptions.LedColor.PINK$;</ID>
-    <ID>NoSemicolons:NotificationOptions.kt:NotificationOptions.VibrationPattern.THREE_LONG$;</ID>
-    <ID>NoSemicolons:PayeeByPeriodReport.kt:PayeeByPeriodReport$;</ID>
-    <ID>NoSemicolons:PicturesUtil.kt:PicturesUtil$;</ID>
-    <ID>NoSemicolons:RecurrenceFrequency.kt:RecurrenceFrequency.GEEKY$;</ID>
-    <ID>NoSemicolons:RecurrenceUntil.kt:RecurrenceUntil.STOPS_ON_DATE$;</ID>
-    <ID>NoSemicolons:TransactionStatus.kt:TransactionStatus.RECONCILED$;</ID>
-    <ID>NoTrailingSpaces:BaseExchangeRateDownloaderTest.kt:BaseExchangeRateDownloaderTest$ </ID>
-    <ID>NoTrailingSpaces:BaseExchangeRateDownloaderTest.kt:BaseExchangeRateDownloaderTest.&lt;no name provided&gt;$ </ID>
-    <ID>NoTrailingSpaces:CategoryTreeNavigator.kt:CategoryTreeNavigator$ </ID>
-    <ID>NoTrailingSpaces:DatabaseMappers.kt: </ID>
-    <ID>NoTrailingSpaces:FreeCurrencyRateDownloaderTest.kt:FreeCurrencyRateDownloaderTest$ </ID>
-    <ID>NoTrailingSpaces:LibRecurProcessorTest.kt:LibRecurProcessorTest$ </ID>
-    <ID>NoTrailingSpaces:NumberPickerButton.kt:NumberPickerButton$ </ID>
-    <ID>NoTrailingSpaces:OpenExchangeRatesDownloader.kt:OpenExchangeRatesDownloader$ </ID>
-    <ID>NoTrailingSpaces:OpenExchangeRatesDownloader.kt:OpenExchangeRatesDownloader$// exchangeRate.date is already initialized to clock.now() in createRate, </ID>
-    <ID>NoTrailingSpaces:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$ </ID>
-    <ID>NoTrailingSpaces:RecurrencePeriod.kt:RecurrencePeriod$ </ID>
-    <ID>NoTrailingSpaces:RecurrenceProcessorTest.kt:RecurrenceProcessorTest$ </ID>
-    <ID>NoTrailingSpaces:RecurrenceProcessorTest.kt:RecurrenceProcessorTest.&lt;no name provided&gt;$ </ID>
-    <ID>NoTrailingSpaces:RecurrenceSchedulerIntegrationTest.kt:RecurrenceSchedulerIntegrationTest$ </ID>
-    <ID>NoTrailingSpaces:SmsTemplateListSource.kt:SmsTemplateListSource$ </ID>
-    <ID>NoTrailingSpaces:StringUtil.kt:StringUtil$ </ID>
-    <ID>NoTrailingSpaces:Total.kt:Total$ </ID>
-    <ID>NoTrailingSpaces:TransparentLayout.kt:TransparentLayout$ </ID>
-    <ID>NoTrailingSpaces:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$ </ID>
-    <ID>ParameterListWrapping:DatabaseMappers.kt:)</ID>
-    <ID>ParameterListWrapping:DatabaseMappers.kt:sa</ID>
-    <ID>ParameterListWrapping:DatabaseMappers.kt:transactionId</ID>
-    <ID>PropertyWrapping:BudgetsTotalCalculatorTest.kt:BudgetsTotalCalculatorTest$ </ID>
     <ID>ProtectedMemberInFinalClass:DailyAutoBackupScheduler.kt:DailyAutoBackupScheduler$protected fun getScheduledTime: Date</ID>
     <ID>ProtectedMemberInFinalClass:SmsTemplateListAsyncAdapter.kt:SmsTemplateListAsyncAdapter$protected fun createContextMenus: List&lt;MenuItemInfo&gt;</ID>
     <ID>ProtectedMemberInFinalClass:SmsTemplateListAsyncAdapter.kt:SmsTemplateListAsyncAdapter$protected fun onItemAction: Boolean</ID>
@@ -411,36 +91,6 @@
     <ID>ReturnCount:PurgeAccountActivity.kt:PurgeAccountActivity$private fun loadAccount: Boolean</ID>
     <ID>ReturnCount:SmsTemplateListAsyncAdapter.kt:SmsTemplateListAsyncAdapter$protected fun onItemAction: Boolean</ID>
     <ID>ReturnCount:StringUtil.kt:StringUtil$fun generateSeparated: String</ID>
-    <ID>SpacingAroundAngleBrackets:DatabaseUtils.kt:DatabaseUtils$ </ID>
-    <ID>SpacingAroundColon:FinancistoScheduleAllWorkManager.kt:FinancistoScheduleAllWorkManager$:</ID>
-    <ID>SpacingAroundColon:FinancistoScheduleAutoBackupWorkManager.kt:FinancistoScheduleAutoBackupWorkManager$:</ID>
-    <ID>SpacingAroundColon:FinancistoScheduleOneWorkManager.kt:FinancistoScheduleOneWorkManager$:</ID>
-    <ID>SpacingAroundColon:FinancistoSmsWorkManager.kt:FinancistoSmsWorkManager$:</ID>
-    <ID>SpacingAroundColon:QuickActionGrid.kt:QuickActionGrid.&lt;no name provided&gt;$:</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.LONG$500</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.LONG_LONG$300</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.LONG_LONG$500</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.SHORT$200</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.SHORT_SHORT$200</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.THREE_LONG$300</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.THREE_LONG$500</ID>
-    <ID>SpacingAroundComma:NotificationOptions.kt:NotificationOptions.VibrationPattern.THREE_SHORTS$200</ID>
-    <ID>SpacingAroundComma:PayeeSelector.kt:PayeeSelector$A</ID>
-    <ID>SpacingAroundCurly:CursorItemSource.kt:CursorItemSource${</ID>
-    <ID>SpacingAroundCurly:QifUtils.kt:QifUtils${</ID>
-    <ID>SpacingAroundKeyword:CursorItemSource.kt:CursorItemSource$(</ID>
-    <ID>SpacingAroundKeyword:ScheduledAlarmReceiver.kt:ScheduledAlarmReceiver$(</ID>
-    <ID>SpacingAroundKeyword:SplitAdjuster.kt:SplitAdjuster$(</ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:BlotterFilter.kt:BlotterFilter$ </ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:DateUtils.kt:DateUtils$ </ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:FreeCurrencyRateDownloaderTest.kt:FreeCurrencyRateDownloaderTest$ </ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$ </ID>
-    <ID>SpacingBetweenDeclarationsWithAnnotations:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$ </ID>
-    <ID>SpacingBetweenDeclarationsWithComments:JavaAppKoin.kt:DependenciesHolder$//Inject the logger</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:RecurrenceFrequency.kt:RecurrenceFrequency.GEEKY$//SEMI_MONTHLY(R.string.recur_interval_semi_monthly),</ID>
-    <ID>SpacingBetweenDeclarationsWithComments:StringUtil.kt:StringUtil$/**</ID>
-    <ID>StringTemplate:RecurrencePattern.kt:RecurrencePattern$${</ID>
-    <ID>StringTemplate:RecurrencePeriod.kt:RecurrencePeriod$${</ID>
     <ID>SwallowedException:DatabaseMappers.kt:e: Exception</ID>
     <ID>SwallowedException:MenuListItem.kt:MenuListItem.MENU_DONATE$ex: Exception</ID>
     <ID>SwallowedException:MyViewFlipper.kt:MyViewFlipper$e: IllegalArgumentException</ID>
@@ -463,24 +113,5 @@
     <ID>TopLevelPropertyNaming:ScheduledAlarmReceiver.kt:private const val SCHEDULED_BACKUP = "ru.orangesoftware.financisto.SCHEDULED_BACKUP"</ID>
     <ID>TopLevelPropertyNaming:TimePreference.kt:private const val DEFAULT_VALUE: Int = 600</ID>
     <ID>VariableNaming:TimberLogger.kt:TimberTree$private val CALL_STACK_INDEX = 8</ID>
-    <ID>Wrapping:GraphWidget.kt:)</ID>
-    <ID>Wrapping:GraphWidget.kt:Modifier</ID>
-    <ID>Wrapping:JavaAppKoin.kt:Json</ID>
-    <ID>Wrapping:JavaAppKoin.kt:}</ID>
-    <ID>Wrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$ImportExportAsyncTaskListener</ID>
-    <ID>Wrapping:MenuListItem.kt:MenuListItem.MENU_BACKUP_TO$}</ID>
-    <ID>Wrapping:MyQuickAction.kt:MyQuickAction$ </ID>
-    <ID>Wrapping:NumberPickerButton.kt:NumberPickerButton$)</ID>
-    <ID>Wrapping:OpenExchangeRatesDownloaderTest.kt:OpenExchangeRatesDownloaderTest$"</ID>
-    <ID>Wrapping:QuickAction.kt:QuickAction$ </ID>
-    <ID>Wrapping:QuickActionGrid.kt:QuickActionGrid.&lt;no name provided&gt;$TextView</ID>
-    <ID>Wrapping:QuickActionGrid.kt:QuickActionGrid.&lt;no name provided&gt;$view</ID>
-    <ID>Wrapping:RecurrenceTestHelper.kt:RecurrenceTestHelper$module</ID>
-    <ID>Wrapping:RecurrenceTestHelper.kt:RecurrenceTestHelper$}</ID>
-    <ID>Wrapping:TestKoinHelper.kt:TestKoinHelper$module</ID>
-    <ID>Wrapping:TestKoinHelper.kt:TestKoinHelper$}</ID>
-    <ID>Wrapping:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$"</ID>
-    <ID>Wrapping:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$anyUrl</ID>
-    <ID>Wrapping:WebserviceXConversionRateDownloaderTest.kt:WebserviceXConversionRateDownloaderTest$errorMessage</ID>
   </CurrentIssues>
 </SmellBaseline>

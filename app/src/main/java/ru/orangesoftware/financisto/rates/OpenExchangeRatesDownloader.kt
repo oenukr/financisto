@@ -43,7 +43,7 @@ class OpenExchangeRatesDownloader(
                 val fromCurrency = currencies[i]
                 val toCurrency = currencies[j]
                 val exchangeRate = createRate(fromCurrency, toCurrency)
-                
+
                 if (exception != null) {
                     exchangeRate.error = "Unable to get exchange rates: ${exception.message}"
                 } else if (jsonError != null) {
@@ -64,7 +64,7 @@ class OpenExchangeRatesDownloader(
         if (appId.isNullOrEmpty()) {
             throw RuntimeException("App ID is not set")
         }
-        
+
         logger.i("Downloading latest rates from OpenExchangeRates...")
         val response = httpClientWrapper.getAsJson(getLatestUrl(appId))
         logger.i("Response: $response")
@@ -85,7 +85,7 @@ class OpenExchangeRatesDownloader(
     @Throws(JSONException::class)
     private fun updateRate(json: JSONObject, exchangeRate: ExchangeRate, fromCurrency: Currency, toCurrency: Currency) {
         val rates = json.getJSONObject("rates")
-        
+
         if (!rates.has(fromCurrency.name)) {
             exchangeRate.error = "Currency not found: ${fromCurrency.name}"
             return
@@ -97,14 +97,14 @@ class OpenExchangeRatesDownloader(
 
         val usdFrom = rates.getDouble(fromCurrency.name)
         val usdTo = rates.getDouble(toCurrency.name)
-        
+
         exchangeRate.rate = if (usdFrom != 0.0) usdTo / usdFrom else 0.0
-        
+
         val timestamp = json.optLong("timestamp", -1L)
         if (timestamp != -1L) {
             exchangeRate.date = timestamp * 1000
         } else {
-            // exchangeRate.date is already initialized to clock.now() in createRate, 
+            // exchangeRate.date is already initialized to clock.now() in createRate,
             // but let's be explicit if we want to ensure it's set here if missing.
             // Actually BaseExchangeRateDownloader.createRate sets it.
         }

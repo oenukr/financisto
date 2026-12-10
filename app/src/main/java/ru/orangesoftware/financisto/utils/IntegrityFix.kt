@@ -10,5 +10,4 @@ class IntegrityFix(private val db: DatabaseAdapter) {
         db.recalculateAccountsBalances()
         db.rebuildRunningBalances()
     }
-
 }

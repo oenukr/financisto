@@ -2,28 +2,45 @@
 
 reviews:
   path_instructions:
-    - path: "shared/**"
+    - path: "app/src/main/res/layout/**"
       instructions: |
-        We are migrating to KMP with a 'shared-logic-first' approach using Koin.
-        - **DI Integrity**: Ensure all new shared logic uses `org.koin.core.module.Module`.
-        - Flag any accidental Hilt or Dagger imports in the `shared` module.
-        - Verify that `factory` is used for stateless logic and `single` for long-lived state.
+        Legacy XML layout (new layout XML files are blocked by CI guardrails).
+        - Verify modifications are minimal bug fixes to existing screens rather than new feature UI.
+        - Suggest embedding a `ComposeView` for small additions or migrating the screen to Jetpack Compose if changes are substantial.
 
-    - path: "shared/src/commonMain/**"
+    - path: "transaction/**"
       instructions: |
-        This is shared business logic.
-        - **KMP Purity**: NO Android/Java dependencies allowed. Block any imports from `android.*`, `java.*`, or `androidx.compose.ui.platform.*` (which is Android-specific).
-        - **DI & ViewModels**: Use Koin's `get()` for injection. Prefer `koin-viewmodel` in `commonMain` where possible to keep logic platform-agnostic.
+        Modern Jetpack Compose + MVI transaction feature module.
+        - **MVI & AppState Integrity**: Verify unidirectional data flow (`androidx.appstate.transform`), atomic `Snapshot.withMutableSnapshot` writes, and proper `SavedStateContainer` / `SavedStateHandle` state restoration.
+        - **Concurrency**: Ensure cooperative cancellation (`ensureActive()`) before state mutations after blocking calls and safe concurrency around transaction saves/edits.
+        - **UI & Screenshot Tests**: When Compose UI components change, verify `screenshotTest` previews and baselines are updated if needed.
 
-    - path: "androidApp/src/main/res/layout/**"
+    - path: "appfunctions/**"
       instructions: |
-        Legacy XML layout.
-        - If the change is small, suggest using a `ComposeView` instead.
-        - If the changes are significant, suggest migrating this component fully to Jetpack Compose.
+        Android AppFunctions integration module.
+        - Verify `@AppFunctionDeclaration`, `@AppFunctionSerializable`, and `@AppFunctionBehaviorHints` accurately reflect mutating vs. read-only vs. destructive semantics.
+        - Check KDoc clarity and parameter descriptions so agents can discover and invoke functions reliably.
+        - Validate boundary/input handling and ensure errors fail gracefully without leaking sensitive internals.
+
+    - path: "core/**"
+      instructions: |
+        Shared core modules (including `:core:designsystem`).
+        - Keep components decoupled from `:app` legacy internals and business logic.
+        - Verify Material 3 theme/token usage (`FinancistoTheme`, semantic colors, typography, spacing) and accessibility (touch targets, content descriptions).
 
     - path: "**/di/**"
       instructions: |
-        Check for proper Koin module definitions. Ensure `includes()` is used to link shared modules into platform modules.
+        Koin dependency injection modules (also check `JavaAppKoin.kt`, `UiAppStateKoinModule.kt`, and `ReportsKoinModule.kt`).
+        - Prefer constructor injection over manual service location (`DependenciesHolder`).
+        - Verify `factory`, `single`, and `viewModel` / `viewModelOf` lifetime scoping matches state ownership, and ensure new bindings are covered by `KoinInjectionTest`.
+
+    - path: "app/src/main/java/**"
+      instructions: |
+        Main Android application module (modern Kotlin Compose/MVI and legacy Java/SQLite).
+        Focus on architectural and concurrency concerns not already enforced by Detekt, Android Lint, or CI guardrails:
+        - **Lock & Dispatcher Scoping**: Keep `dbMutex` locked only around local SQLite operations (never across network I/O or full-file memory buffering), and use `Dispatchers.IO.limitedParallelism(1)` for non-thread-safe SQLite helpers.
+        - **Cancellation & Lifecycle**: Check `ensureActive()` before assigning UI state after blocking legacy calls; consume one-shot `StateFlow` errors cleanly; dismiss dialogs/clear refs on destroy.
+        - **Comments**: Ensure comments explain *why*, not *what*.
 
   tools:
     github-checks:

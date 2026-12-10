@@ -166,7 +166,13 @@ class SmsTemplateListAsyncAdapter(
         logger.d(
             "swipped %s pos to %s (%s)",
             position,
-            if (dir == ItemTouchHelper.START) "left" else if (dir == ItemTouchHelper.END) "right" else "??",
+            if (dir == ItemTouchHelper.START) {
+                "left"
+            } else if (dir == ItemTouchHelper.END) {
+                "right"
+            } else {
+                "??"
+            },
             dir,
         )
 

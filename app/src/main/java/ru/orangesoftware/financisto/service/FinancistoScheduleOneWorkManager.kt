@@ -14,7 +14,7 @@ import ru.orangesoftware.financisto.model.TransactionInfo
 class FinancistoScheduleOneWorkManager(
     context: Context,
     workerParams: WorkerParameters,
-): Worker(context, workerParams), NotificationPresentation {
+) : Worker(context, workerParams), NotificationPresentation {
     private val db = DatabaseAdapter(context).also { it.open() }
     private val scheduler = RecurrenceScheduler(db)
 

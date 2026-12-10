@@ -22,7 +22,7 @@ import ru.orangesoftware.financisto.utils.NotificationChannels
 class FinancistoScheduleAllWorkManager(
     context: Context,
     workerParams: WorkerParameters,
-): Worker(context, workerParams), NotificationPresentation {
+) : Worker(context, workerParams), NotificationPresentation {
     private val db = DatabaseAdapter(context).also { it.open() }
     private val scheduler = RecurrenceScheduler(db)
 
@@ -44,10 +44,12 @@ class FinancistoScheduleAllWorkManager(
         NotificationManager::class.java,
     )?.notify(id, notification)
 
-
     private fun createRestoredNotification(count: Int): Notification {
         val time = System.currentTimeMillis()
-        val text: String = getString(applicationContext, R.string.scheduled_transactions_have_been_restored).format(count)
+        val text: String = getString(
+            applicationContext,
+            R.string.scheduled_transactions_have_been_restored
+        ).format(count)
         val contentTitle: String = getString(applicationContext, R.string.scheduled_transactions_restored)
 
         val contentIntent = contentIntent()
@@ -73,9 +75,9 @@ class FinancistoScheduleAllWorkManager(
 
     private fun createIntent() =
         Intent(applicationContext, MassOpActivity::class.java).also { intent ->
-                WhereFilter("").eq(BlotterFilter.STATUS, TransactionStatus.RS.name)
-                    .also { filter -> filter.toIntent(intent) }
-            }
+            WhereFilter("").eq(BlotterFilter.STATUS, TransactionStatus.RS.name)
+                .also { filter -> filter.toIntent(intent) }
+        }
 
     companion object {
         const val RESTORED_NOTIFICATION_ID: Int = 0

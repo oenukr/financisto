@@ -21,13 +21,13 @@ class BaseExchangeRateDownloaderTest {
         override fun getRate(fromCurrency: Currency, toCurrency: Currency, atTime: Long): ExchangeRate {
             throw UnsupportedOperationException()
         }
-        
+
         fun testSafeExecute(shouldThrow: Boolean): ExchangeRate {
-             val rate = ExchangeRate()
-             rate.safeExecute {
-                 if (shouldThrow) throw RuntimeException("Boom")
-             }
-             return rate
+            val rate = ExchangeRate()
+            rate.safeExecute {
+                if (shouldThrow) throw RuntimeException("Boom")
+            }
+            return rate
         }
     }
 
@@ -35,9 +35,9 @@ class BaseExchangeRateDownloaderTest {
     fun `createRate should set correct IDs and timestamp`() {
         val from = Currency().apply { id = 1 }
         val to = Currency().apply { id = 2 }
-        
+
         val rate = downloader.getRate(from, to)
-        
+
         assertEquals(1L, rate.fromCurrencyId)
         assertEquals(2L, rate.toCurrencyId)
         assertEquals(1000L, rate.date)
@@ -48,7 +48,7 @@ class BaseExchangeRateDownloaderTest {
         val rate = downloader.testSafeExecute(true)
         assertEquals("Unable to get exchange rates: Boom", rate.error)
     }
-    
+
     @Test
     fun `safeExecute should do nothing on success`() {
         val rate = downloader.testSafeExecute(false)

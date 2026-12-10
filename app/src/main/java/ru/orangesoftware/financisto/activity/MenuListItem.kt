@@ -45,7 +45,10 @@ enum class MenuListItem(
 
     MENU_PREFERENCES(R.string.preferences, R.string.preferences_summary, R.drawable.drawer_action_preferences) {
         override fun call(activity: Activity) {
-            activity.startActivityForResult(Intent(activity, PreferencesActivity::class.java), ACTIVITY_CHANGE_PREFERENCES)
+            activity.startActivityForResult(
+                Intent(activity, PreferencesActivity::class.java),
+                ACTIVITY_CHANGE_PREFERENCES
+            )
         }
     },
     MENU_ENTITIES(R.string.entities, R.string.entities_summary, R.drawable.drawer_action_entities) {
@@ -88,7 +91,12 @@ enum class MenuListItem(
                 .setPositiveButton(R.string.restore) { _, _ ->
                     val file = selectedBackupFile[0]
                     if (file != null) {
-                        val d = ProgressDialog.show(activity, null, activity.getString(R.string.restore_database_inprogress), true)
+                        val d = ProgressDialog.show(
+                            activity,
+                            null,
+                            activity.getString(R.string.restore_database_inprogress),
+                            true
+                        )
                         BackupImportTask(activity, d).execute(file)
                     }
                 }
@@ -100,7 +108,11 @@ enum class MenuListItem(
                 .show()
         }
     },
-    DROPBOX_BACKUP(R.string.backup_database_online_dropbox, R.string.backup_database_online_dropbox_summary, R.drawable.actionbar_dropbox) {
+    DROPBOX_BACKUP(
+        R.string.backup_database_online_dropbox,
+        R.string.backup_database_online_dropbox_summary,
+        R.drawable.actionbar_dropbox
+    ) {
         override fun call(activity: Activity) {
             if (isRequestingPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
                 return
@@ -108,7 +120,11 @@ enum class MenuListItem(
             DependenciesHolder().greenRobotBus.post(MenuListActivity.StartDropboxBackup())
         }
     },
-    DROPBOX_RESTORE(R.string.restore_database_online_dropbox, R.string.restore_database_online_dropbox_summary, R.drawable.actionbar_dropbox) {
+    DROPBOX_RESTORE(
+        R.string.restore_database_online_dropbox,
+        R.string.restore_database_online_dropbox_summary,
+        R.drawable.actionbar_dropbox
+    ) {
         override fun call(activity: Activity) {
             if (isRequestingPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
                 return
@@ -124,17 +140,21 @@ enum class MenuListItem(
             val d = ProgressDialog.show(activity, null, activity.getString(R.string.backup_database_inprogress), true)
             val t = BackupExportTask(activity, d, false)
             t.setShowResultMessage(false)
-            t.setListener(ImportExportAsyncTaskListener { _ ->
-                val backupFileName = t.backupFileName
-                if (backupFileName != null) {
-                    val file = Export.getBackupFile(activity, backupFileName)
-                    val intent = Intent(Intent.ACTION_SEND)
-                    val backupFileUri: Uri = file.uri
-                    intent.putExtra(Intent.EXTRA_STREAM, backupFileUri)
-                    intent.type = "text/plain"
-                    activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.backup_database_to_title)))
+            t.setListener(
+                ImportExportAsyncTaskListener { _ ->
+                    val backupFileName = t.backupFileName
+                    if (backupFileName != null) {
+                        val file = Export.getBackupFile(activity, backupFileName)
+                        val intent = Intent(Intent.ACTION_SEND)
+                        val backupFileUri: Uri = file.uri
+                        intent.putExtra(Intent.EXTRA_STREAM, backupFileUri)
+                        intent.type = "text/plain"
+                        activity.startActivity(
+                            Intent.createChooser(intent, activity.getString(R.string.backup_database_to_title))
+                        )
+                    }
                 }
-            })
+            )
             t.execute()
         }
     },
@@ -151,7 +171,11 @@ enum class MenuListItem(
             activity.startActivity(Intent(activity, MassOpActivity::class.java))
         }
     },
-    MENU_SCHEDULED_TRANSACTIONS(R.string.scheduled_transactions, R.string.scheduled_transactions_summary, R.drawable.actionbar_calendar) {
+    MENU_SCHEDULED_TRANSACTIONS(
+        R.string.scheduled_transactions,
+        R.string.scheduled_transactions_summary,
+        R.drawable.actionbar_calendar
+    ) {
         override fun call(activity: Activity) {
             activity.startActivity(Intent(activity, ScheduledListActivity::class.java))
         }
@@ -203,10 +227,15 @@ enum class MenuListItem(
         CURRENCIES(R.string.currencies, R.drawable.ic_action_money, CurrencyListActivity::class.java),
         EXCHANGE_RATES(R.string.exchange_rates, R.drawable.ic_action_line_chart, ExchangeRatesListActivity::class.java),
         CATEGORIES(R.string.categories, R.drawable.ic_action_category, CategoryListActivity2::class.java),
-        SMS_TEMPLATES(R.string.sms_templates, R.drawable.ic_action_sms, SmsDragListActivity::class.java, Manifest.permission.RECEIVE_SMS),
+        SMS_TEMPLATES(
+            R.string.sms_templates,
+            R.drawable.ic_action_sms,
+            SmsDragListActivity::class.java,
+            Manifest.permission.RECEIVE_SMS
+        ),
         PAYEES(R.string.payees, R.drawable.ic_action_users, PayeeListActivity::class.java),
         PROJECTS(R.string.projects, R.drawable.ic_action_gear, ProjectListActivity::class.java),
-        LOCATIONS(R.string.locations, R.drawable.ic_action_location_2, LocationsListActivity::class.java);
+        LOCATIONS(R.string.locations, R.drawable.ic_action_location_2, LocationsListActivity::class.java)
     }
 
     private enum class ImportExportEntities(
@@ -236,7 +265,7 @@ enum class MenuListItem(
                 val intent = Intent(value, QifImportActivity::class.java)
                 value.startActivityForResult(intent, ACTIVITY_QIF_IMPORT)
             }
-        };
+        }
     }
 
     companion object {
@@ -248,30 +277,55 @@ enum class MenuListItem(
 
         @JvmStatic
         fun doCsvExport(activity: Activity, options: CsvExportOptions) {
-            val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.csv_export_inprogress), true)
+            val progressDialog = ProgressDialog.show(
+                activity,
+                null,
+                activity.getString(R.string.csv_export_inprogress),
+                true
+            )
             CsvExportTask(activity, progressDialog, options).execute()
         }
 
         @JvmStatic
         fun doCsvImport(activity: Activity, options: CsvImportOptions) {
-            val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.csv_import_inprogress), true)
+            val progressDialog = ProgressDialog.show(
+                activity,
+                null,
+                activity.getString(R.string.csv_import_inprogress),
+                true
+            )
             CsvImportTask(activity, progressDialog, options).execute()
         }
 
         @JvmStatic
         fun doQifExport(activity: Activity, options: QifExportOptions) {
-            val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.qif_export_inprogress), true)
+            val progressDialog = ProgressDialog.show(
+                activity,
+                null,
+                activity.getString(R.string.qif_export_inprogress),
+                true
+            )
             QifExportTask(activity, progressDialog, options).execute()
         }
 
         @JvmStatic
         fun doQifImport(activity: Activity, options: QifImportOptions) {
-            val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.qif_import_inprogress), true)
+            val progressDialog = ProgressDialog.show(
+                activity,
+                null,
+                activity.getString(R.string.qif_import_inprogress),
+                true
+            )
             QifImportTask(activity, progressDialog, options).execute()
         }
 
         private fun doIntegrityFix(activity: Activity) {
-            val progressDialog = ProgressDialog.show(activity, null, activity.getString(R.string.integrity_fix_in_progress), true)
+            val progressDialog = ProgressDialog.show(
+                activity,
+                null,
+                activity.getString(R.string.integrity_fix_in_progress),
+                true
+            )
             val appContext = activity.applicationContext
             DependenciesHolder().applicationScope.launch {
                 try {

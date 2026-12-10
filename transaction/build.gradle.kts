@@ -1,10 +1,9 @@
-import dev.detekt.gradle.Detekt
-
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.detekt)
+    alias(libs.plugins.financisto.detekt)
+    alias(libs.plugins.kover)
     id("kotlin-parcelize")
 }
 
@@ -38,28 +37,6 @@ android {
                 implementation(libs.screenshot.validation.api)
             }
         }
-    }
-}
-
-detekt {
-    buildUponDefaultConfig.set(true)
-    allRules.set(false)
-    config.setFrom(rootProject.file("config/detekt.yml"))
-    source.setFrom(
-        "src/main/java",
-        "src/main/kotlin",
-        "src/test/java",
-        "src/test/kotlin",
-        "src/screenshotTest/kotlin",
-    )
-}
-
-tasks.withType<Detekt>().configureEach {
-    reports {
-        html.required.set(true)
-        checkstyle.required.set(true)
-        sarif.required.set(true)
-        markdown.required.set(true)
     }
 }
 
@@ -101,8 +78,6 @@ dependencies {
     testImplementation(libs.test.mockito.kotlin)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.appstate.transform.testing)
-
-    detektPlugins(libs.detekt.ktlint)
 }
 
 java {
@@ -123,5 +98,27 @@ tasks.withType<Test>().configureEach {
         systemProperty("user.timezone", "UTC")
         systemProperty("user.language", "en")
         systemProperty("user.country", "US")
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+            }
+        }
+
+        verify {
+            rule("line-coverage") {
+                minBound(28)
+            }
+            rule("branch-coverage") {
+                minBound(23)
+            }
+            rule("instruction-coverage") {
+                minBound(19)
+            }
+        }
     }
 }

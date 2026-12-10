@@ -8,7 +8,7 @@ import ru.orangesoftware.financisto.model.Total
 
 class BudgetListTotalsDetailsActivity : AbstractTotalsDetailsActivity(
     R.string.budget_total_in_currency,
-)  {
+) {
 
     private var filter: WhereFilter = WhereFilter.empty()
     private val calculator: BudgetsTotalCalculator by lazy {

@@ -11,20 +11,22 @@ object TestKoinHelper {
     fun start(client: HttpClientWrapper) {
         stopKoin()
         startKoin {
-            modules(module {
-                single { client }
-                single<ru.orangesoftware.financisto.utils.Logger> {
-                    object : ru.orangesoftware.financisto.utils.Logger {
-                        override fun e(message: String?, vararg args: Any?) {}
-                        override fun e(t: Throwable?, message: String?, vararg args: Any?) {}
-                        override fun d(message: String?, vararg args: Any?) {}
-                        override fun i(message: String?, vararg args: Any?) {}
-                        override fun i(t: Throwable?, message: String?, vararg args: Any?) {}
-                        override fun w(message: String?, vararg args: Any?) {}
-                        override fun w(t: Throwable?, message: String?, vararg args: Any?) {}
+            modules(
+                module {
+                    single { client }
+                    single<ru.orangesoftware.financisto.utils.Logger> {
+                        object : ru.orangesoftware.financisto.utils.Logger {
+                            override fun e(message: String?, vararg args: Any?) {}
+                            override fun e(t: Throwable?, message: String?, vararg args: Any?) {}
+                            override fun d(message: String?, vararg args: Any?) {}
+                            override fun i(message: String?, vararg args: Any?) {}
+                            override fun i(t: Throwable?, message: String?, vararg args: Any?) {}
+                            override fun w(message: String?, vararg args: Any?) {}
+                            override fun w(t: Throwable?, message: String?, vararg args: Any?) {}
+                        }
                     }
                 }
-            })
+            )
         }
     }
 

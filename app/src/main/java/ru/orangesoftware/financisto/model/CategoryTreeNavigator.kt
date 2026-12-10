@@ -17,7 +17,7 @@ class CategoryTreeNavigator @JvmOverloads constructor(
 
     @JvmField
     var categories: CategoryTree<Category> = db.getCategoriesTreeWithoutSubTree(excludedTreeId, false)
-    
+
     @JvmField
     var selectedCategoryId: Long = 0
 
@@ -112,12 +112,12 @@ class CategoryTreeNavigator @JvmOverloads constructor(
         income.id = INCOME_CATEGORY_ID
         income.makeThisCategoryIncome()
         income.title = "<INCOME>"
-        
+
         val expense = Category()
         expense.id = EXPENSE_CATEGORY_ID
         expense.makeThisCategoryExpense()
         expense.title = "<EXPENSE>"
-        
+
         for (category in categories) {
             if (category.id <= 0) {
                 newCategories.add(category)

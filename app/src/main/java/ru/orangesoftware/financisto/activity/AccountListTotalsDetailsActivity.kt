@@ -11,5 +11,4 @@ class AccountListTotalsDetailsActivity : AbstractTotalsDetailsActivity(
     override fun getTotalInHomeCurrency(): Total = db.getAccountsTotalInHomeCurrency()
 
     override fun getTotals(): Array<Total> = db.getAccountsTotal()
-
 }

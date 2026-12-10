@@ -99,7 +99,11 @@ fun GraphComposable(
                 val lineWidth = with(density) {
                     maxOf(
                         1f,
-                        (abs(amount.toFloat()) / maxAmount * (width - (style.textDy * 5) - maxAmountWidth)).coerceAtLeast(
+                        (
+                            abs(
+                                amount.toFloat()
+                            ) / maxAmount * (width - (style.textDy * 5) - maxAmountWidth)
+                            ).coerceAtLeast(
                             1f
                         )
                     ).toDp()
@@ -108,10 +112,12 @@ fun GraphComposable(
                 val textDy = with(density) { style.textDy.toDp() }
                 val textSize = with(density) { style.amountPaint.textSize.toSp() }
 
-                Box(Modifier
-					.height(lineHeight)
-					.width(lineWidth)
-					.background(color = color))
+                Box(
+                    Modifier
+                        .height(lineHeight)
+                        .width(lineWidth)
+                        .background(color = color)
+                )
                 val annotatedAmount = buildAnnotatedString {
                     withStyle(SpanStyle(color = textColor)) {
                         append(a.getAmountText())

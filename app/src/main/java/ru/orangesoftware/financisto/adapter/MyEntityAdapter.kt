@@ -6,15 +6,15 @@ import android.widget.ArrayAdapter
 import ru.orangesoftware.financisto.model.MyEntity
 
 class MyEntityAdapter<T : MyEntity> @JvmOverloads constructor(
-	context: Context,
-	resource: Int = 0,
-	textViewResourceId: Int,
-	objects: List<T> = emptyList(),
+    context: Context,
+    resource: Int = 0,
+    textViewResourceId: Int,
+    objects: List<T> = emptyList(),
 ) : ArrayAdapter<T>(
-	context,
-	resource,
-	textViewResourceId,
-	objects,
+    context,
+    resource,
+    textViewResourceId,
+    objects,
 ) {
-	override fun getItemId(position: Int): Long = getItem(position)?.id ?: 0L
+    override fun getItemId(position: Int): Long = getItem(position)?.id ?: 0L
 }

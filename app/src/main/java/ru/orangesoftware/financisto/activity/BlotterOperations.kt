@@ -4,7 +4,6 @@ package ru.orangesoftware.financisto.activity
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.db.DatabaseAdapter
 import ru.orangesoftware.financisto.model.Transaction

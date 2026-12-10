@@ -6,7 +6,6 @@ import android.os.Environment
 import android.widget.ImageView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
-
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -43,7 +42,7 @@ object PicturesUtil {
         Glide.with(context)
             .load(pictureFile(pictureFileName ?: "", true))
             .transition(DrawableTransitionOptions().crossFade())
-            //.override(320, 320)
-            .into(imageView);
+            // .override(320, 320)
+            .into(imageView)
     }
 }

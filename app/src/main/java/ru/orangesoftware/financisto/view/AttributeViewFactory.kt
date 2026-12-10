@@ -2,7 +2,6 @@
 package ru.orangesoftware.financisto.view
 
 import android.content.Context
-
 import ru.orangesoftware.financisto.model.Attribute
 
 object AttributeViewFactory {

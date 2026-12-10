@@ -24,7 +24,7 @@ object StringUtil {
     fun emptyIfNull(str: CharSequence?): String = str?.toString() ?: ""
 
     fun generateQueryPlaceholders(num: Int): String = generateSeparated("?", ",", num)
-    
+
     fun generateSeparated(value: String, delim: String, num: Int): String {
         val res: StringBuilder = StringBuilder(value)
         if (num <= 1) return res.toString()
@@ -36,7 +36,7 @@ object StringUtil {
         }
         return res.toString()
     }
-    
+
     /**
      * Fast replacement w/o using regexps
      * from <a href=https://stackoverflow.com/a/12026782/365675>here</a>

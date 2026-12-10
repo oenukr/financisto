@@ -5,7 +5,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.MotionEvent
-
 import ru.orangesoftware.financisto.R
 
 /**
@@ -21,28 +20,30 @@ class NumberPickerButton @JvmOverloads constructor(
     defStyle,
 ) {
     lateinit var numberPicker: NumberPicker
-    
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         cancelLongpressIfRequired(event)
         return super.onTouchEvent(event)
     }
-    
+
     override fun onTrackballEvent(event: MotionEvent): Boolean {
         cancelLongpressIfRequired(event)
         return super.onTrackballEvent(event)
     }
-    
+
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
-        if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER)
-                || (keyCode == KeyEvent.KEYCODE_ENTER)) {
+        if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER) ||
+            (keyCode == KeyEvent.KEYCODE_ENTER)
+        ) {
             cancelLongpress()
         }
         return super.onKeyUp(keyCode, event)
     }
-    
+
     private fun cancelLongpressIfRequired(event: MotionEvent) {
-        if ((event.action == MotionEvent.ACTION_CANCEL)
-                || (event.action == MotionEvent.ACTION_UP)) {
+        if ((event.action == MotionEvent.ACTION_CANCEL) ||
+            (event.action == MotionEvent.ACTION_UP)
+        ) {
             cancelLongpress()
         }
     }

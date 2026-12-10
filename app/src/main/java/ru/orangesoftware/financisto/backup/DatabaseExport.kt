@@ -48,8 +48,12 @@ class DatabaseExport(
         val orderedTable = tableHasOrder(tableName)
         val customOrdered = ACCOUNT_TABLE == tableName
         val sql = "select * from $tableName" +
-                if (tableHasSystemIds(tableName)) " WHERE _id > 0 " else " " +
-                if (orderedTable) " order by $DEF_SORT_COL asc" else ""
+            if (tableHasSystemIds(tableName)) {
+                " WHERE _id > 0 "
+            } else {
+                " " +
+                    if (orderedTable) " order by $DEF_SORT_COL asc" else ""
+            }
         db.rawQuery(sql, null).use { c ->
             val columnNames = c.columnNames
             val cols = columnNames.size

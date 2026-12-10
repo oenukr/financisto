@@ -1,4 +1,3 @@
-import dev.detekt.gradle.Detekt
 import java.io.StringReader
 import java.util.Properties
 
@@ -6,7 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.detekt)
+    alias(libs.plugins.financisto.detekt)
     alias(libs.plugins.kover)
     alias(libs.plugins.ksp)
 }
@@ -225,24 +224,6 @@ dependencies {
     implementation(project(":transaction"))
     implementation(libs.appfunctions.core)
     ksp(libs.appfunctions.compiler)
-
-    detektPlugins(libs.detekt.ktlint)
-}
-
-detekt {
-    buildUponDefaultConfig.set(true)
-    allRules.set(false)
-    config.setFrom(rootProject.file("config/detekt.yml"))
-    baseline.set(file("detekt-baseline.xml"))
-}
-
-tasks.withType<Detekt>().configureEach {
-    reports {
-        html.required.set(true)
-        checkstyle.required.set(true)
-        sarif.required.set(true)
-        markdown.required.set(true)
-    }
 }
 
 kover {

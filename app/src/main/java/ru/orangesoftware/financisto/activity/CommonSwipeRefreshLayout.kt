@@ -4,7 +4,6 @@ package ru.orangesoftware.financisto.activity
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 class CommonSwipeRefreshLayout @JvmOverloads constructor(
@@ -21,6 +20,6 @@ class CommonSwipeRefreshLayout @JvmOverloads constructor(
     }
 
     fun setScrollingView(scrollingView: View) {
-        mScrollingView = scrollingView;
+        mScrollingView = scrollingView
     }
 }

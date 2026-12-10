@@ -26,7 +26,7 @@ class ScheduledAlarmReceiver : PackageReplaceReceiver() {
         logger.i(TAG, "Received ${intent?.action}")
         if (context == null || intent == null) return
 
-        when(intent.action) {
+        when (intent.action) {
             BOOT_COMPLETED -> {
                 requestScheduleAll(context)
                 requestScheduleAutoBackup(context)
@@ -56,7 +56,6 @@ class ScheduledAlarmReceiver : PackageReplaceReceiver() {
             this.getLongExtra(RecurrenceScheduler.SCHEDULED_TRANSACTION_ID, -1)
         )
         .build()
-
 
     private fun requestAutoBackup(context: Context) = WorkManager.getInstance(context)
         .enqueue(OneTimeWorkRequestBuilder<FinancistoAutoBackupWorkManager>().build())

@@ -16,9 +16,10 @@ class WebserviceXConversionRateDownloaderTest : AbstractRatesDownloaderTest() {
 
     @Mock
     lateinit var logger: Logger
+
     @Mock
     lateinit var clock: Clock
-    
+
     private lateinit var webserviceX: WebserviceXConversionRateDownloader
 
     @Before
@@ -45,15 +46,18 @@ class WebserviceXConversionRateDownloaderTest : AbstractRatesDownloaderTest() {
     @Test
     fun should_handle_error_from_webservice_properly() {
         // given
-        givenResponseFromWebService(anyUrl(),
-                "System.IO.IOException: There is not enough space on the disk.\r\nStacktrace...")
+        givenResponseFromWebService(
+            anyUrl(),
+            "System.IO.IOException: There is not enough space on the disk.\r\nStacktrace..."
+        )
         // when
         val downloadedRate = downloadRate("USD", "SGD")
         // then
         assertFalse(downloadedRate.isOk)
         assertEquals(
-                "Something wrong with the exchange rates provider. Response from the service - System.IO.IOException: There is not enough space on the disk.",
-                downloadedRate.errorMessage)
+            "Something wrong with the exchange rates provider. Response from the service - System.IO.IOException: There is not enough space on the disk.",
+            downloadedRate.errorMessage
+        )
     }
 
     @Test
@@ -69,7 +73,8 @@ class WebserviceXConversionRateDownloaderTest : AbstractRatesDownloaderTest() {
 
     private fun givenResponseFromWebService(c1: String, c2: String, r: Double) {
         givenResponseFromWebService(
-                "https://www.webservicex.net/CurrencyConvertor.asmx/ConversionRate?FromCurrency=$c1&ToCurrency=$c2",
-                "<double xmlns=\"https://www.webserviceX.NET/\">$r</double>")
+            "https://www.webservicex.net/CurrencyConvertor.asmx/ConversionRate?FromCurrency=$c1&ToCurrency=$c2",
+            "<double xmlns=\"https://www.webserviceX.NET/\">$r</double>"
+        )
     }
 }

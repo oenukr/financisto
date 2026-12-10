@@ -20,11 +20,13 @@ class OpenExchangeRatesDownloaderTest : AbstractRatesDownloaderTest() {
 
     @Mock
     lateinit var logger: Logger
+
     @Mock
     lateinit var clock: Clock
+
     @Mock
     lateinit var sharedPreferences: SharedPreferences
-    
+
     private lateinit var openRates: OpenExchangeRatesDownloader
 
     @Before
@@ -42,8 +44,10 @@ class OpenExchangeRatesDownloaderTest : AbstractRatesDownloaderTest() {
     @Test
     fun should_download_single_rate_usd_to_cur() {
         // given
-        givenResponseFromWebService("https://openexchangerates.org/api/latest.json?app_id=MY_APP_ID",
-                "open_exchange_normal_response.json")
+        givenResponseFromWebService(
+            "https://openexchangerates.org/api/latest.json?app_id=MY_APP_ID",
+            "open_exchange_normal_response.json"
+        )
         // when
         val downloadedExchangeRate = downloadRate("USD", "SGD")
         // then
@@ -119,12 +123,12 @@ class OpenExchangeRatesDownloaderTest : AbstractRatesDownloaderTest() {
             }
         }
         countingClient.givenResponse(anyUrl(), FileUtils.testFileAsString("open_exchange_normal_response.json"))
-        
+
         val countingOpenRates = OpenExchangeRatesDownloader(countingClient, logger, sharedPreferences, clock)
-        
+
         // when
         val rates = countingOpenRates.getRates(currencies("USD", "SGD", "RUB"))
-        
+
         // then
         assertEquals(3, rates.size)
         assertEquals(1, requestCount)
@@ -141,13 +145,13 @@ class OpenExchangeRatesDownloaderTest : AbstractRatesDownloaderTest() {
             }
         }
         countingClient.givenResponse(anyUrl(), FileUtils.testFileAsString("open_exchange_normal_response.json"))
-        
+
         val countingOpenRates = OpenExchangeRatesDownloader(countingClient, logger, sharedPreferences, clock)
-        
+
         // when
         countingOpenRates.getRate(currency("USD"), currency("SGD"))
         countingOpenRates.getRate(currency("USD"), currency("RUB"))
-        
+
         // then
         assertEquals(2, requestCount)
     }

@@ -90,8 +90,10 @@ complexity:
 
 coroutines:
   active: true
+  CoroutineLaunchedInTestWithoutRunTest:
+    active: true
   GlobalCoroutineUsage:
-    active: false
+    active: true
   InjectDispatcher:
     active: true
     dispatcherNames:
@@ -101,6 +103,8 @@ coroutines:
   RedundantSuspendModifier:
     active: true
   SleepInsteadOfDelay:
+    active: true
+  SuspendFunInFinallySection:
     active: true
   SuspendFunSwallowedCancellation:
     active: true
@@ -244,6 +248,21 @@ style:
     active: false
   ExplicitItLambdaMultipleParameters:
     active: false
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'android.os.AsyncTask'
+        reason: 'Use Kotlin Coroutines instead of legacy AsyncTask.'
+      - value: 'android.app.ListActivity'
+        reason: 'Use Compose/ComponentActivity instead of legacy ListActivity.'
+      - value: 'android.util.Log'
+        reason: 'Use Timber for logging instead of android.util.Log.'
+      - value: 'dagger.*'
+        reason: 'Use Koin for dependency injection.'
+      - value: 'javax.inject.*'
+        reason: 'Use Koin for dependency injection.'
+      - value: 'jakarta.inject.*'
+        reason: 'Use Koin for dependency injection.'
   MagicNumber:
     active: true
     excludes:

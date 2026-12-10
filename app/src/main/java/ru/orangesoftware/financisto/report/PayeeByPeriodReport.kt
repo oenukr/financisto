@@ -38,7 +38,7 @@ class PayeeByPeriodReport(
 
     override fun setFilterIds() {
         filterIds = mutableListOf()
-        currentFilterOrder = 0;
+        currentFilterOrder = 0
         em.allPayeeList.forEach { filterIds.add(it.getId()) }
     }
 

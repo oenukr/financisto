@@ -51,5 +51,4 @@ class IntegrityCheckAutobackup @JvmOverloads constructor(
         }
         return Result.OK
     }
-
 }

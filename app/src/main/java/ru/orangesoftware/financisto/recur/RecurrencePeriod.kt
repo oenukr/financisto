@@ -7,7 +7,7 @@ import java.util.Calendar
 class RecurrencePeriod(@JvmField val until: RecurrenceUntil, @JvmField val params: String?) {
 
     fun stateToString(): String {
-        return "${until.name}:${params}"
+        return "${until.name}:$params"
     }
 
     fun toRRuleString(startDate: Calendar): String {
@@ -25,18 +25,22 @@ class RecurrencePeriod(@JvmField val until: RecurrenceUntil, @JvmField val param
                         throw IllegalArgumentException("Unable to parse stopsOnDate: $stopsOnDate", it)
                     }?.let { date ->
                         val c = Calendar.getInstance().apply { time = date }
-                        
+
                         val year = c.get(Calendar.YEAR)
                         val month = c.get(Calendar.MONTH) + 1
                         val day = c.get(Calendar.DAY_OF_MONTH)
-                        
+
                         val hour = startDate.get(Calendar.HOUR_OF_DAY)
                         val minute = startDate.get(Calendar.MINUTE)
                         val second = startDate.get(Calendar.SECOND)
-                        
+
                         val untilString = "%04d%02d%02dT%02d%02d%02dZ".format(
-                            year, month, day,
-                            hour, minute, second
+                            year,
+                            month,
+                            day,
+                            hour,
+                            minute,
+                            second
                         )
                         ";UNTIL=$untilString"
                     }

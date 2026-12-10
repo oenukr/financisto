@@ -18,7 +18,6 @@ private val DATE_DELIMITER_PATTERN = "/|'|\\.|-".toRegex()
 private val MONEY_PREFIX_PATTERN = "\\D".toRegex()
 private val HUNDRED = BigDecimal(100)
 
-
 private fun parseDecimal(moneyStr: String): Result<BigDecimal> =
     runCatching { BigDecimal(moneyStr) }
         .recoverCatching {
@@ -60,7 +59,6 @@ private fun parseWithNumberFormat(moneyStr: String, locale: Locale): BigDecimal 
     }.onFailure {
         logger.e(it, "Could not parse money '$moneyStr' with locale '$locale'")
     }.getOrThrow()
-
 
 private fun moneyAsLong(bd: BigDecimal) = bd
     .multiply(HUNDRED)
@@ -134,7 +132,7 @@ object QifUtils {
     @JvmStatic
     @JvmOverloads
     fun parseMoney(money: String?, locale: Locale = Locale.getDefault()): Long =
-        money?.trim().orEmpty().let{ moneyTrimmed ->
+        money?.trim().orEmpty().let { moneyTrimmed ->
             parseDecimal(moneyTrimmed)
                 .recoverCatching { parseWithNumberFormat(moneyTrimmed, locale) }
                 .map(::moneyAsLong).getOrElse { 0L }

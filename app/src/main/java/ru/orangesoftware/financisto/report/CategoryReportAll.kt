@@ -12,20 +12,20 @@ import ru.orangesoftware.financisto.model.Category
 import ru.orangesoftware.financisto.model.Currency
 
 class CategoryReportAll(
-	currency: Currency,
-	skipTransfers: Boolean,
-	screenDensity: Float,
+    currency: Currency,
+    skipTransfers: Boolean,
+    screenDensity: Float,
 ) : Report(ReportType.BY_CATEGORY, currency, skipTransfers, screenDensity) {
 
-	override fun getReport(db: DatabaseAdapter?, filter: WhereFilter?): ReportData {
-		cleanupFilter(filter)
-		return queryReport(db, V_REPORT_CATEGORY, filter)
-	}
+    override fun getReport(db: DatabaseAdapter?, filter: WhereFilter?): ReportData {
+        cleanupFilter(filter)
+        return queryReport(db, V_REPORT_CATEGORY, filter)
+    }
 
-	override fun getCriteriaForId(db: DatabaseAdapter, id: Long): Criteria {
-		val c: Category = db.getCategoryWithParent(id)
-		return Criteria.btw(BlotterFilter.CATEGORY_LEFT, c.left.toString(), c.right.toString())
-	}
+    override fun getCriteriaForId(db: DatabaseAdapter, id: Long): Criteria {
+        val c: Category = db.getCategoryWithParent(id)
+        return Criteria.btw(BlotterFilter.CATEGORY_LEFT, c.left.toString(), c.right.toString())
+    }
 
     override fun shouldDisplayTotal(): Boolean = false
 

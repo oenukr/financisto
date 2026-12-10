@@ -21,21 +21,20 @@ import ru.orangesoftware.financisto.ui.PermissionsViewModel
 
 class KoinInjectionTest {
 
-        @OptIn(KoinExperimentalAPI::class)
-        @Test
-        fun checkKoinModule() {
-
-            // Verify Koin configuration
-            org.koin.dsl.module { includes(modules) }.verify(
-                extraTypes = listOf(android.content.Context::class),
-                injections = injectedParameters(
-                    definition<TransactionViewModel>(TransactionLaunchArgs::class, SavedStateHandle::class),
-                    definition<AboutViewModel>(String::class, SavedStateHandle::class),
-                    definition<PinViewModel>(PinLaunchParams::class, SavedStateHandle::class),
-                    definition<PermissionsViewModel>(Function1::class),
-                    definition<ReportViewModel>(ReportLaunchParams::class, SavedStateHandle::class),
-                    definition<PieChartViewModel>(PieChartLaunchParams::class, SavedStateHandle::class),
-                ),
-            )
-        }
+    @OptIn(KoinExperimentalAPI::class)
+    @Test
+    fun checkKoinModule() {
+        // Verify Koin configuration
+        org.koin.dsl.module { includes(modules) }.verify(
+            extraTypes = listOf(android.content.Context::class),
+            injections = injectedParameters(
+                definition<TransactionViewModel>(TransactionLaunchArgs::class, SavedStateHandle::class),
+                definition<AboutViewModel>(String::class, SavedStateHandle::class),
+                definition<PinViewModel>(PinLaunchParams::class, SavedStateHandle::class),
+                definition<PermissionsViewModel>(Function1::class),
+                definition<ReportViewModel>(ReportLaunchParams::class, SavedStateHandle::class),
+                definition<PieChartViewModel>(PieChartLaunchParams::class, SavedStateHandle::class),
+            ),
+        )
+    }
 }

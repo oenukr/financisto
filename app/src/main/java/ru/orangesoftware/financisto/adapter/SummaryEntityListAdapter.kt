@@ -8,9 +8,7 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.ImageView
 import android.widget.TextView
-
 import androidx.core.content.ContextCompat
-
 import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.utils.SummaryEntityEnum
 

@@ -33,8 +33,9 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
-      - name: Build, Test & Lint
-        run: ./gradlew assembleDebug koverXmlReport :transaction:testDebugScreenshotTestDefaultTestSuite detekt --build-cache --parallel
+      - name: Build, Test & Verify
+        # Note: lintDebug and type-resolved detektDebug are deferred due to AGP 9.6.0-alpha08 + compileSdk 38.0-beta1 preview codename bug.
+        run: ./gradlew assembleDebug koverXmlReport verifyAll --build-cache --parallel
 
       - name: Add coverage report to PR
         if: github.event_name == 'pull_request'
@@ -57,4 +58,18 @@ jobs:
             **/build/reports/tests/
             **/build/reports/kover/
             **/build/reports/detekt/
+            **/build/reports/lint-results-*
           retention-days: 7
+
+  pr-guardrails:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run PR architecture guardrails
+        run: ALLOW_DB_SCHEMA_CHANGE="${{ contains(github.event.pull_request.labels.*.name, 'allow-db-schema-change') }}" ./scripts/ci-guardrails.sh "origin/${{ github.base_ref }}"

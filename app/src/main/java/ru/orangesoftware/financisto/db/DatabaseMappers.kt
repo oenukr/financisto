@@ -63,10 +63,10 @@ fun Cursor.toAccount(em: MyEntityManager): Account {
     a.title = getStringSafe("title") ?: getStringSafe("e_title")
     a.creationDate = getLongSafe("creation_date", getLongSafe("e_creation_date", 0L))
     a.lastTransactionDate = getLongSafe("last_transaction_date", getLongSafe("e_last_transaction_date", 0L))
-    
+
     val currencyId = getLongSafe("currency_id", getLongSafe("e_currency_id", 0L))
     a.currency = if (currencyId > 0) CurrencyCache.getCurrency(em, currencyId) else null
-    
+
     a.type = getStringSafe("type") ?: getStringSafe("e_type")
     a.cardIssuer = getStringSafe("card_issuer") ?: getStringSafe("e_card_issuer")
     a.issuer = getStringSafe("issuer") ?: getStringSafe("e_issuer")
@@ -126,13 +126,13 @@ fun Cursor.toBudget(em: MyEntityManager): Budget {
     b.categories = getStringSafe("category_id") ?: getStringSafe("e_category_id")
     b.projects = getStringSafe("project_id") ?: getStringSafe("e_project_id")
     b.currencyId = getLongSafe("currency_id", getLongSafe("e_currency_id", -1L))
-    
+
     val budgetCurrencyId = getLongSafe("budget_currency_id", getLongSafe("e_budget_currency_id", 0L))
     b.currency = if (budgetCurrencyId > 0) CurrencyCache.getCurrency(em, budgetCurrencyId) else null
-    
+
     val budgetAccountId = getLongSafe("budget_account_id", getLongSafe("e_budget_account_id", 0L))
     b.account = if (budgetAccountId > 0) em.getAccount(budgetAccountId) else null
-    
+
     b.amount = getLongSafe("amount", getLongSafe("e_amount", 0L))
     b.includeSubcategories = getBooleanSafe("include_subcategories", getBooleanSafe("e_include_subcategories", false))
     b.expanded = getBooleanSafe("expanded", getBooleanSafe("e_expanded", false))
@@ -268,7 +268,7 @@ fun Cursor.toTransactionInfo(em: MyEntityManager): TransactionInfo {
     info.originalCurrency = if (originalCurrencyId > 0) CurrencyCache.getCurrency(em, originalCurrencyId) else null
     val payeeId = getLongSafe("payee_id", getLongSafe("e_payee_id", 0L))
     info.payee = if (payeeId > 0) em.getPayee(payeeId) else null
-    
+
     return info
 }
 
@@ -410,13 +410,13 @@ fun MyEntityManager.queryEntitiesCursor(
 ): Cursor {
     val selection = StringBuilder()
     val selectionArgs = mutableListOf<String>()
-    
+
     selection.append(if (include0) "_id >= 0" else "_id > 0")
-    
+
     if (onlyActive) {
         selection.append(" AND is_active = 1")
     }
-    
+
     if (!filter.isNullOrBlank()) {
         val titleLike = filter.replace(" ", "%")
         selection.append(" AND (title LIKE ? OR title LIKE ?)")
@@ -433,7 +433,7 @@ fun MyEntityManager.queryEntitiesCursor(
         }
         "$col ${if (s.asc) "ASC" else "DESC"}"
     } ?: "title ASC"
-    
+
     return db().query(
         tableName,
         null,
@@ -597,7 +597,15 @@ fun MyEntityManager.getLocation(id: Long): MyLocation? {
 
 @JvmName("getCategory")
 fun MyEntityManager.getCategory(id: Long): Category? {
-    db().query(DatabaseHelper.V_CATEGORY, DatabaseHelper.CategoryViewColumns.NORMAL_PROJECTION, "_id=?", arrayOf(id.toString()), null, null, null).use { c ->
+    db().query(
+        DatabaseHelper.V_CATEGORY,
+        DatabaseHelper.CategoryViewColumns.NORMAL_PROJECTION,
+        "_id=?",
+        arrayOf(id.toString()),
+        null,
+        null,
+        null
+    ).use { c ->
         if (c.moveToFirst()) return Category.formCursor(c)
     }
     return null
@@ -621,7 +629,15 @@ fun MyEntityManager.getBudget(id: Long): Budget? {
 
 @JvmName("getSmsTemplate")
 fun MyEntityManager.getSmsTemplate(id: Long): SmsTemplate? {
-    db().query(DatabaseHelper.SMS_TEMPLATES_TABLE, DatabaseHelper.SmsTemplateColumns.NORMAL_PROJECTION, "_id=?", arrayOf(id.toString()), null, null, null).use { c ->
+    db().query(
+        DatabaseHelper.SMS_TEMPLATES_TABLE,
+        DatabaseHelper.SmsTemplateColumns.NORMAL_PROJECTION,
+        "_id=?",
+        arrayOf(id.toString()),
+        null,
+        null,
+        null
+    ).use { c ->
         if (c.moveToFirst()) return SmsTemplate.fromCursor(c)
     }
     return null
@@ -854,7 +870,15 @@ fun MyEntityManager.getHomeCurrencyDirect(): Currency {
 @JvmName("getAllScheduledTransactionsDirect")
 fun MyEntityManager.getAllScheduledTransactionsDirect(): ArrayList<TransactionInfo> {
     val list = ArrayList<TransactionInfo>()
-    db().query(DatabaseHelper.TRANSACTION_TABLE, null, "is_template=2 AND parent_id=0", null, null, null, null).use { c ->
+    db().query(
+        DatabaseHelper.TRANSACTION_TABLE,
+        null,
+        "is_template=2 AND parent_id=0",
+        null,
+        null,
+        null,
+        null
+    ).use { c ->
         while (c.moveToNext()) {
             list.add(c.toTransactionInfo(this))
         }
@@ -865,7 +889,15 @@ fun MyEntityManager.getAllScheduledTransactionsDirect(): ArrayList<TransactionIn
 @JvmName("getSplitsForTransaction")
 fun MyEntityManager.getSplitsForTransaction(transactionId: Long): List<Transaction> {
     val list = ArrayList<Transaction>()
-    db().query(DatabaseHelper.TRANSACTION_TABLE, null, "parent_id=?", arrayOf(transactionId.toString()), null, null, null).use { c ->
+    db().query(
+        DatabaseHelper.TRANSACTION_TABLE,
+        null,
+        "parent_id=?",
+        arrayOf(transactionId.toString()),
+        null,
+        null,
+        null
+    ).use { c ->
         while (c.moveToNext()) {
             list.add(c.toTransaction())
         }
@@ -876,7 +908,15 @@ fun MyEntityManager.getSplitsForTransaction(transactionId: Long): List<Transacti
 @JvmName("getSplitsInfoForTransaction")
 fun MyEntityManager.getSplitsInfoForTransaction(transactionId: Long): List<TransactionInfo> {
     val list = ArrayList<TransactionInfo>()
-    db().query(DatabaseHelper.TRANSACTION_TABLE, null, "parent_id=?", arrayOf(transactionId.toString()), null, null, null).use { c ->
+    db().query(
+        DatabaseHelper.TRANSACTION_TABLE,
+        null,
+        "parent_id=?",
+        arrayOf(transactionId.toString()),
+        null,
+        null,
+        null
+    ).use { c ->
         while (c.moveToNext()) {
             list.add(c.toTransactionInfo(this))
         }
@@ -887,7 +927,15 @@ fun MyEntityManager.getSplitsInfoForTransaction(transactionId: Long): List<Trans
 @JvmName("getTransactionsForAccount")
 fun MyEntityManager.getTransactionsForAccount(accountId: Long): List<TransactionInfo> {
     val list = ArrayList<TransactionInfo>()
-    db().query(DatabaseHelper.TRANSACTION_TABLE, null, "from_account_id=? AND parent_id=0", arrayOf(accountId.toString()), null, null, "datetime DESC").use { c ->
+    db().query(
+        DatabaseHelper.TRANSACTION_TABLE,
+        null,
+        "from_account_id=? AND parent_id=0",
+        arrayOf(accountId.toString()),
+        null,
+        null,
+        "datetime DESC"
+    ).use { c ->
         while (c.moveToNext()) {
             list.add(c.toTransactionInfo(this))
         }
@@ -898,7 +946,15 @@ fun MyEntityManager.getTransactionsForAccount(accountId: Long): List<Transaction
 @JvmName("getAttributesForTransaction")
 fun MyEntityManager.getAttributesForTransaction(transactionId: Long): List<TransactionAttributeInfo> {
     val list = ArrayList<TransactionAttributeInfo>()
-    db().query("V_TRANSACTION_ATTRIBUTES", null, "_id=? AND attribute_id>=0", arrayOf(transactionId.toString()), null, null, "attribute_name ASC").use { c ->
+    db().query(
+        "V_TRANSACTION_ATTRIBUTES",
+        null,
+        "_id=? AND attribute_id>=0",
+        arrayOf(transactionId.toString()),
+        null,
+        null,
+        "attribute_name ASC"
+    ).use { c ->
         while (c.moveToNext()) {
             list.add(c.toTransactionAttributeInfo())
         }
@@ -907,8 +963,19 @@ fun MyEntityManager.getAttributesForTransaction(transactionId: Long): List<Trans
 }
 
 @JvmName("getSystemAttributeForTransaction")
-fun MyEntityManager.getSystemAttributeForTransaction(sa: SystemAttribute, transactionId: Long): TransactionAttributeInfo? {
-    db().query("V_TRANSACTION_ATTRIBUTES", null, "_id=? AND attribute_id=?", arrayOf(transactionId.toString(), sa.id.toString()), null, null, null).use { c ->
+fun MyEntityManager.getSystemAttributeForTransaction(
+    sa: SystemAttribute,
+    transactionId: Long
+): TransactionAttributeInfo? {
+    db().query(
+        "V_TRANSACTION_ATTRIBUTES",
+        null,
+        "_id=? AND attribute_id=?",
+        arrayOf(transactionId.toString(), sa.id.toString()),
+        null,
+        null,
+        null
+    ).use { c ->
         if (c.moveToFirst()) return c.toTransactionAttributeInfo()
     }
     return null
@@ -919,7 +986,7 @@ fun MyEntityManager.getAllAccountsCursor(isActiveOnly: Boolean, includeAccounts:
     val sortOrder = MyPreferences.getAccountSortOrder(context)
     val selection = StringBuilder()
     val selectionArgs = mutableListOf<String>()
-    
+
     if (isActiveOnly) {
         selection.append("is_active = 1")
         if (includeAccounts.isNotEmpty()) {
@@ -929,7 +996,7 @@ fun MyEntityManager.getAllAccountsCursor(isActiveOnly: Boolean, includeAccounts:
             includeAccounts.forEach { selectionArgs.add(it.toString()) }
         }
     }
-    
+
     val orderBy = StringBuilder("is_active DESC, ")
     val colName = when (sortOrder.property) {
         "sortOrder", "sort_order" -> "sort_order"
@@ -940,7 +1007,7 @@ fun MyEntityManager.getAllAccountsCursor(isActiveOnly: Boolean, includeAccounts:
     }
     orderBy.append(colName).append(if (sortOrder.asc) " ASC" else " DESC")
     orderBy.append(", title ASC")
-    
+
     return db().query(
         DatabaseHelper.ACCOUNT_TABLE,
         null,

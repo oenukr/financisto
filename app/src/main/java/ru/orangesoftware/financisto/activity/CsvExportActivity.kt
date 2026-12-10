@@ -15,7 +15,7 @@ class CsvExportActivity : AbstractExportActivity(R.layout.csv_export) {
     private val includeHeader by lazy { findViewById<CheckBox>(R.id.checkboxIncludeHeader) }
     private val exportSplits by lazy {
         CheckBox(this)
-        //findViewById<CheckBox>(R.id.checkboxExportSplits)
+        // findViewById<CheckBox>(R.id.checkboxExportSplits)
     }
     private val uploadToDropbox by lazy { findViewById<CheckBox>(R.id.checkboxUploadToDropbox) }
 

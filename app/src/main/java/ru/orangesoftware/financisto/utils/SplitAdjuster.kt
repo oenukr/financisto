@@ -16,7 +16,7 @@ object SplitAdjuster {
         val extra = unsplitAmount - amount * count
         if (extra != 0L) {
             val sign = if (extra > 0) 1 else -1
-            for(i in count - 1 downTo count - sign * extra) {
+            for (i in count - 1 downTo count - sign * extra) {
                 splits[i.toInt()].fromAmount += sign
             }
         }

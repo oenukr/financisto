@@ -99,9 +99,9 @@ class Recurrence {
         return startDate?.let { start ->
             pattern?.let { pat ->
                 context.getString(pat.frequency.titleId) +
-                        ", " + context.getString(R.string.recur_repeat_starts_on) + ": " +
-                        DateUtils.getShortDateFormat(context).format(start.time) + " " +
-                        DateUtils.getTimeFormat(context).format(start.time)
+                    ", " + context.getString(R.string.recur_repeat_starts_on) + ": " +
+                    DateUtils.getShortDateFormat(context).format(start.time) + " " +
+                    DateUtils.getTimeFormat(context).format(start.time)
             }
         }.orEmpty()
     }

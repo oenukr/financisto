@@ -11,18 +11,18 @@ import ru.orangesoftware.financisto.filter.WhereFilter
 import ru.orangesoftware.financisto.model.Currency
 
 class ProjectsReport(
-	currency: Currency,
-	skipTransfers: Boolean,
-	screenDensity: Float,
+    currency: Currency,
+    skipTransfers: Boolean,
+    screenDensity: Float,
 ) : Report(ReportType.BY_PROJECT, currency, skipTransfers, screenDensity) {
-	override fun getReport(db: DatabaseAdapter?, filter: WhereFilter?): ReportData {
-		cleanupFilter(filter)
-		return queryReport(db, V_REPORT_PROJECTS, filter)
-	}
+    override fun getReport(db: DatabaseAdapter?, filter: WhereFilter?): ReportData {
+        cleanupFilter(filter)
+        return queryReport(db, V_REPORT_PROJECTS, filter)
+    }
 
-	override fun getCriteriaForId(db: DatabaseAdapter, id: Long): Criteria =
-		Criteria.eq(BlotterFilter.PROJECT_ID, id.toString())
+    override fun getCriteriaForId(db: DatabaseAdapter, id: Long): Criteria =
+        Criteria.eq(BlotterFilter.PROJECT_ID, id.toString())
 
-	override fun getBlotterActivityClass(): Class<out BlotterActivity> =
-		SplitsBlotterActivity::class.java
+    override fun getBlotterActivityClass(): Class<out BlotterActivity> =
+        SplitsBlotterActivity::class.java
 }

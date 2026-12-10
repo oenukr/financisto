@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+staged_all=()
+while IFS= read -r file; do
+  [[ -n "$file" ]] && staged_all+=("$file")
+done < <(git diff --cached --name-only)
+
+if [[ ${#staged_all[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+staged_files=()
+while IFS= read -r file; do
+  [[ -n "$file" ]] && staged_files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR)
+
+# Step A: Repository architecture guardrails (same rules as PR CI)
+"$REPO_ROOT/scripts/ci-guardrails.sh" --staged
+
+# Step B: YAML syntax validation for staged config/workflow files
+yaml_files=()
+for file in "${staged_files[@]+"${staged_files[@]}"}"; do
+  case "$file" in
+    config/detekt.yml|.coderabbit.yaml|.github/workflows/*.yml|.github/workflows/*.yaml)
+      yaml_files+=("$file")
+      ;;
+  esac
+done
+
+if [[ ${#yaml_files[@]} -gt 0 ]]; then
+  for file in "${yaml_files[@]}"; do
+    if command -v ruby >/dev/null 2>&1; then
+      ruby -ryaml -e 'YAML.safe_load_file(ARGV[0])' "$file"
+    elif command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
+      python3 -c 'import yaml, sys; yaml.safe_load(open(sys.argv[1]))' "$file"
+    else
+      echo "WARNING: Skipping YAML validation for ${file} (neither ruby nor python3 PyYAML is available)." >&2
+      break
+    fi
+  done
+  echo "YAML validation passed (${#yaml_files[@]} file(s))."
+fi
+
+# Step C: Scoped read-only Detekt + ktlint checks
+SKIP_DETEKT="${SKIP_DETEKT:-0}"
+PRE_COMMIT_RUN_TESTS="${PRE_COMMIT_RUN_TESTS:-0}"
+
+run_app=0
+run_transaction=0
+run_appfunctions=0
+run_designsystem=0
+
+code_app=0
+code_transaction=0
+code_appfunctions=0
+code_designsystem=0
+
+global_detekt=0
+app_kt_files=()
+unstaged_kt_files=()
+
+for file in "${staged_files[@]+"${staged_files[@]}"}"; do
+  case "$file" in
+    config/detekt.yml|build.gradle.kts|gradle/libs.versions.toml|build-logic/*)
+      global_detekt=1
+      ;;
+  esac
+
+  case "$file" in
+    *.kt|*.kts)
+      if [[ -n "$(git diff --name-only -- "$file")" ]]; then
+        unstaged_kt_files+=("$file")
+      fi
+      case "$file" in
+        app/*)
+          run_app=1
+          code_app=1
+          app_kt_files+=("${file#app/}")
+          ;;
+        transaction/*)
+          run_transaction=1
+          code_transaction=1
+          ;;
+        appfunctions/*)
+          run_appfunctions=1
+          code_appfunctions=1
+          ;;
+        core/designsystem/*)
+          run_designsystem=1
+          code_designsystem=1
+          ;;
+      esac
+      ;;
+    *.java)
+      case "$file" in
+        app/*) code_app=1 ;;
+        transaction/*) code_transaction=1 ;;
+        appfunctions/*) code_appfunctions=1 ;;
+        core/designsystem/*) code_designsystem=1 ;;
+      esac
+      ;;
+  esac
+done
+
+if [[ $global_detekt -eq 1 ]]; then
+  run_app=1
+  run_transaction=1
+  run_appfunctions=1
+  run_designsystem=1
+fi
+
+detekt_tasks=()
+[[ $run_app -eq 1 ]] && detekt_tasks+=(":app:detekt")
+[[ $run_transaction -eq 1 ]] && detekt_tasks+=(":transaction:detekt")
+[[ $run_appfunctions -eq 1 ]] && detekt_tasks+=(":appfunctions:detekt")
+[[ $run_designsystem -eq 1 ]] && detekt_tasks+=(":core:designsystem:detekt")
+
+if [[ "$SKIP_DETEKT" != "1" && ${#detekt_tasks[@]} -gt 0 ]]; then
+  if [[ ${#unstaged_kt_files[@]} -gt 0 ]]; then
+    echo "WARNING: These staged Kotlin files also have unstaged working-tree edits (Gradle Detekt checks working-tree contents):" >&2
+    printf '  - %s\n' "${unstaged_kt_files[@]}" >&2
+  fi
+
+  echo "Running scoped Detekt/ktlint: ${detekt_tasks[*]}"
+  if ! "$REPO_ROOT/gradlew" "${detekt_tasks[@]}" --console=plain; then
+    echo "" >&2
+    echo "ERROR: Detekt/ktlint checks failed. Auto-format before re-committing:" >&2
+    echo "  ./gradlew detektFormat" >&2
+    if [[ $run_app -eq 1 && ${#app_kt_files[@]} -gt 0 ]]; then
+      app_csv="$(IFS=','; echo "${app_kt_files[*]}")"
+      echo "  # Or fast-path for staged :app files:" >&2
+      echo "  ./gradlew :app:detektFormat -PdetektFormatFiles=${app_csv}" >&2
+    fi
+    exit 1
+  fi
+fi
+
+# Step D: Optional unit tests for affected modules
+if [[ "$PRE_COMMIT_RUN_TESTS" == "1" ]]; then
+  test_tasks=()
+  if [[ $global_detekt -eq 1 ]]; then
+    code_app=1
+    code_transaction=1
+    code_appfunctions=1
+    code_designsystem=1
+  fi
+  [[ $code_app -eq 1 ]] && test_tasks+=(":app:testDebugUnitTest")
+  [[ $code_transaction -eq 1 ]] && test_tasks+=(":transaction:testDebugUnitTest")
+  [[ $code_appfunctions -eq 1 ]] && test_tasks+=(":appfunctions:testDebugUnitTest")
+  [[ $code_designsystem -eq 1 ]] && test_tasks+=(":core:designsystem:testDebugUnitTest")
+
+  if [[ ${#test_tasks[@]} -gt 0 ]]; then
+    echo "Running scoped unit tests: ${test_tasks[*]}"
+    "$REPO_ROOT/gradlew" "${test_tasks[@]}" --console=plain
+  fi
+fi

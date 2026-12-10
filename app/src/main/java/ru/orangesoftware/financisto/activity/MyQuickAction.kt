@@ -6,9 +6,7 @@ import android.graphics.Color
 import android.graphics.LightingColorFilter
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-
 import androidx.core.content.ContextCompat
-
 import greendroid.widget.QuickAction
 import ru.orangesoftware.financisto.R
 
@@ -18,7 +16,8 @@ class MyQuickAction(
     @StringRes titleId: Int,
 ) : QuickAction(
     ctx,
-    ContextCompat.getDrawable(ctx, drawableId)!!.mutate().apply { colorFilter = LightingColorFilter(
+    ContextCompat.getDrawable(ctx, drawableId)!!.mutate().apply {
+        colorFilter = LightingColorFilter(
             Color.BLACK,
             ContextCompat.getColor(ctx, R.color.colorPrimary)
         )

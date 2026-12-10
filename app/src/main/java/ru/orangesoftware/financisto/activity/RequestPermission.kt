@@ -23,8 +23,9 @@ object RequestPermission {
 
     @JvmStatic
     fun checkPermission(ctx: Context, permission: String): Boolean {
-        if (Objects.equals(permission, Manifest.permission.WRITE_EXTERNAL_STORAGE))
+        if (Objects.equals(permission, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
             return checkWritablePath(ctx)
+        }
         return ContextCompat.checkSelfPermission(
             ctx,
             permission
@@ -40,7 +41,11 @@ object RequestPermission {
     }
 
     private fun checkWritablePath(ctx: Context): Boolean {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
             return true
         }
         val backupPreferences: BackupPreferences =

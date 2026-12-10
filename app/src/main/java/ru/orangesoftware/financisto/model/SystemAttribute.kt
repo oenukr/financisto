@@ -5,25 +5,25 @@ import ru.orangesoftware.financisto.R
 import ru.orangesoftware.financisto.utils.LocalizableEnum
 
 enum class SystemAttribute(
-	val id: Long,
-	override val titleId: Int,
+    val id: Long,
+    override val titleId: Int,
 ) : LocalizableEnum {
 	
-	DELETE_AFTER_EXPIRED(-1, R.string.system_attribute_delete_after_expired);
+    DELETE_AFTER_EXPIRED(-1, R.string.system_attribute_delete_after_expired);
 
-	companion object {
-		@JvmStatic
-		private val idToAttribute = mutableMapOf<Long, SystemAttribute>()
+    companion object {
+        @JvmStatic
+        private val idToAttribute = mutableMapOf<Long, SystemAttribute>()
 
-		@JvmStatic
-		fun forId(attributeId: Long): SystemAttribute? {
-			return idToAttribute[attributeId]
-		}
+        @JvmStatic
+        fun forId(attributeId: Long): SystemAttribute? {
+            return idToAttribute[attributeId]
+        }
 
-		init {
-			SystemAttribute.entries.forEach {
-				idToAttribute[it.id] = it
-			}
-		}
-	}
+        init {
+            SystemAttribute.entries.forEach {
+                idToAttribute[it.id] = it
+            }
+        }
+    }
 }

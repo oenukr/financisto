@@ -2,7 +2,6 @@
 package ru.orangesoftware.financisto.widget
 
 import android.app.Activity
-
 import ru.orangesoftware.financisto.model.Currency
 
 interface RateNodeOwner {

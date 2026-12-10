@@ -73,54 +73,54 @@ class CategoryByPeriodReport(
      * Request data and fill data objects (list of points, max, min, etc.)
      */
     override fun build() {
-    val addSubs: Boolean = MyPreferences.addSubCategoriesToSum(context)
-    if (addSubs) {
-        val db: SQLiteDatabase = em.db()
-        val categoryId: Long = filterIds[currentFilterOrder]
-        val parent: Category? = em.getCategory(categoryId)
-        val where: String = "${CategoryColumns.left} BETWEEN ? AND ?"
-        val pars: Array<String> = arrayOf(parent?.left.toString(), parent?.right.toString())
+        val addSubs: Boolean = MyPreferences.addSubCategoriesToSum(context)
+        if (addSubs) {
+            val db: SQLiteDatabase = em.db()
+            val categoryId: Long = filterIds[currentFilterOrder]
+            val parent: Category? = em.getCategory(categoryId)
+            val where: String = "${CategoryColumns.left} BETWEEN ? AND ?"
+            val pars: Array<String> = arrayOf(parent?.left.toString(), parent?.right.toString())
 
-        val categories = mutableListOf<Int>()
-        db.query(
-            DatabaseHelper.CATEGORY_TABLE,
-            arrayOf(CategoryColumns._id.name),
-            where,
-            pars,
-            null,
-            null,
-            null
-        ).use { cursor ->
-            while (cursor.moveToNext()) {
-                categories.add(cursor.getInt(0))
+            val categories = mutableListOf<Int>()
+            db.query(
+                DatabaseHelper.CATEGORY_TABLE,
+                arrayOf(CategoryColumns._id.name),
+                where,
+                pars,
+                null,
+                null,
+                null
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    categories.add(cursor.getInt(0))
+                }
             }
+            categories.add(filterIds[currentFilterOrder].toInt())
+
+            data = ReportDataByPeriod(
+                context,
+                startPeriod,
+                periodLength,
+                currency,
+                columnFilter,
+                categories.toIntArray(),
+                em
+            )
+        } else {
+            // only root category
+            data = ReportDataByPeriod(
+                context,
+                startPeriod,
+                periodLength,
+                currency,
+                columnFilter,
+                filterIds[currentFilterOrder].toInt(),
+                em
+            )
         }
-        categories.add(filterIds[currentFilterOrder].toInt())
 
-        data = ReportDataByPeriod(
-            context,
-            startPeriod,
-            periodLength,
-            currency,
-            columnFilter,
-            categories.toIntArray(),
-            em
-        )
-    } else {
-        // only root category
-        data = ReportDataByPeriod(
-            context,
-            startPeriod,
-            periodLength,
-            currency,
-            columnFilter,
-            filterIds[currentFilterOrder].toInt(),
-            em
-        )
+        points = data.periodValues.map { Report2DPoint(it) }
     }
-
-    points = data.periodValues.map { Report2DPoint(it) }
-}
 
     override fun getNoFilterMessage(context: Context): String =
         context.getString(R.string.report_no_category)

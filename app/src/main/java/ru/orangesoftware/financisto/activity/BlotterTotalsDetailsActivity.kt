@@ -11,7 +11,7 @@ import ru.orangesoftware.financisto.model.Total
 
 class BlotterTotalsDetailsActivity : AbstractTotalsDetailsActivity(
     R.string.blotter_total_in_currency,
-)  {
+) {
 
     @Volatile
     private var totalCalculationTask: TotalCalculationTask? = null

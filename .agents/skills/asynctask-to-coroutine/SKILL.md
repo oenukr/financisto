@@ -5,6 +5,8 @@ description: Migrates legacy Android AsyncTask implementations (in Java or Kotli
 
 # AsyncTask to Kotlin Coroutines Migration
 
+> **Archived / Historical Reference:** All 5 `AsyncTask` migration phases in Financisto are complete—`0` `AsyncTask` usages remain in the codebase, and `android.os.AsyncTask` is banned via Detekt's `ForbiddenImport` rule in `config/detekt.yml`. Retain this document as a historical reference for coroutine, `ViewModel`, `dbMutex`, and Java-to-Kotlin interop patterns.
+
 Migrate legacy Android `AsyncTask` implementations (Java or Kotlin) to modern Kotlin Coroutines, Kotlin Flow, and Android Jetpack Architecture components (`ViewModel`, `StateFlow`).
 
 This skill incorporates the proven migration patterns used in Financisto (such as commit `74ccf22` replacing `ReportActivity`'s `ReportAsyncTask` and `PieChartGeneratorTask` with `ReportViewModel` and `PieChartViewModel`).
@@ -293,10 +295,10 @@ In Financisto commit `74ccf22` (`Issue 51 replace internal chart solution (#64)`
 - **Cooperative Cancellation Before State Assignment**: Blocking legacy Java helpers (e.g., `FuturePlanner`, `MonthlyViewPlanner`, `DatabaseAdapter`) do not suspend. Always call `coroutineContext.ensureActive()` immediately before assigning `_uiState.value` in `try` and `catch` blocks so a cancelled in-flight job cannot overwrite a newer job's state.
 - **One-Shot Errors in `StateFlow`**: `StateFlow` replays its latest value whenever `repeatOnLifecycle(Lifecycle.State.STARTED)` restarts collection (e.g., returning from another Activity or background). Never trigger a `Toast`, `Snackbar`, or `Dialog` from `UiState.Error` without either rendering into an idempotent view or immediately consuming the error via `viewModel.onErrorShown()` (preserving active filter/screen state).
 - **Hardcoded Dispatchers & Koin Verification**: Detekt enforces `InjectDispatcher` (`IO`, `Default`, `Unconfined`) and `KoinInjectionTest` verifies all constructor parameters of Koin definitions. Always inject `CoroutineDispatcher` in `ViewModel` constructors and ensure `CoroutineDispatcher` is registered in `JavaAppKoin.kt`.
-- **Detekt Rules (`ReturnCount`, `RedundantSuspendModifier`) & Root Task**:
+- **Detekt Rules (`ReturnCount`, `RedundantSuspendModifier`) & Tasks**:
   - `config/detekt.yml` enforces `ReturnCount` (`max: 2`, `excludeGuardClauses: false`). Collapse legacy Java methods with 3+ `return` statements into a single `return if (...) ... else ...` expression.
   - Empty-body `protected open suspend fun` hooks in abstract base classes trigger `RedundantSuspendModifier` unless annotated with `@Suppress("RedundantSuspendModifier")`.
-  - Run Detekt via `./gradlew detekt` (root task), not `:app:detekt` (which is not registered on `:app`).
+  - Run Detekt across all modules via `./gradlew verifyAll` (which runs `:app:detekt`, `:transaction:detekt`, `:appfunctions:detekt`, and `:core:designsystem:detekt`), or run `./gradlew detektFormat` to auto-format.
 - **No New Java Boilerplate in Legacy Classes**: Do not add new Java methods (such as `equals`/`hashCode`) to legacy `.java` files just to support `UiState` data class equality. Offer to convert touched legacy Java classes to Kotlin during planning, or keep them untouched if out of scope.
 - **Java-to-Kotlin Interop Pitfalls**:
   - **Never combine `@JvmField` with `lateinit var`**: `lateinit var` already exposes a backing field with the same visibility as its setter to Java callers; adding `@JvmField` causes `INAPPLICABLE_JVM_FIELD`.

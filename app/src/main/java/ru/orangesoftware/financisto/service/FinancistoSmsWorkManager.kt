@@ -20,7 +20,7 @@ import ru.orangesoftware.financisto.utils.MyPreferences
 class FinancistoSmsWorkManager(
     context: Context,
     workerParams: WorkerParameters,
-): Worker(context, workerParams), NotificationPresentation {
+) : Worker(context, workerParams), NotificationPresentation {
     private val logger = DependenciesHolder().logger
 
     private val db = DatabaseAdapter(context).also { it.open() }

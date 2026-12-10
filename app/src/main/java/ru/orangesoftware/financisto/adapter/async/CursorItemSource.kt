@@ -13,7 +13,7 @@ abstract class CursorItemSource<T> : ItemSource<T>, AutoCloseable {
 
     override fun getItem(position: Int): T? {
         prepareCursor()
-        if(cursor?.moveToPosition(position) == true){
+        if (cursor?.moveToPosition(position) == true) {
             return loadItem()
         }
         return itemOnError()
