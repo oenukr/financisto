@@ -68,11 +68,62 @@ def read_worktree_file(rel_path: str, cwd: Path) -> str | None:
     return target.read_text(encoding="utf-8", errors="replace")
 
 
-def is_tracked_target(path: str) -> bool:
-    return bool(TOML_GLOB_RE.search(path) or GRADLE_FILE_RE.search(path))
+def file_kind(path: str) -> str | None:
+    if TOML_GLOB_RE.search(path):
+        return "toml"
+    if GRADLE_FILE_RE.search(path):
+        return "gradle"
+    return None
 
 
-def collect_changed_paths(mode: str, base_ref: str | None, commit_sha: str | None, cwd: Path) -> tuple[str | None, str | None, list[str]]:
+def parse_name_status_z(raw: bytes) -> list[tuple[str | None, str | None]]:
+    """Parse NUL-delimited `git ... --name-status -z [-M]` output into `(old_path, new_path)` pairs."""
+    tokens = raw.decode("utf-8", errors="replace").split("\0")
+    pairs: list[tuple[str | None, str | None]] = []
+    i = 0
+    n = len(tokens)
+    while i < n:
+        status = tokens[i]
+        i += 1
+        if not status:
+            continue
+        if status.startswith(("R", "C")):
+            if i + 1 >= n:
+                break
+            old_p = tokens[i]
+            new_p = tokens[i + 1]
+            i += 2
+            old_k = file_kind(old_p)
+            new_k = file_kind(new_p)
+            if status.startswith("R"):
+                if old_k is not None and old_k == new_k:
+                    pairs.append((old_p, new_p))
+                else:
+                    if old_k is not None:
+                        pairs.append((old_p, None))
+                    if new_k is not None:
+                        pairs.append((None, new_p))
+            elif new_k is not None:
+                pairs.append((None, new_p))
+        else:
+            if i >= n:
+                break
+            p = tokens[i]
+            i += 1
+            if not p or file_kind(p) is None:
+                continue
+            if status.startswith("A"):
+                pairs.append((None, p))
+            elif status.startswith("D"):
+                pairs.append((p, None))
+            else:
+                pairs.append((p, p))
+    return pairs
+
+
+def collect_changed_paths(
+    mode: str, base_ref: str | None, commit_sha: str | None, cwd: Path
+) -> tuple[str | None, str | None, list[tuple[str | None, str | None]]]:
     has_head = git_ref_exists("HEAD", cwd)
 
     if mode == "commit":
@@ -81,43 +132,42 @@ def collect_changed_paths(mode: str, base_ref: str | None, commit_sha: str | Non
         old_ref = parent_ref if git_ref_exists(parent_ref, cwd) else None
         new_ref = commit_sha
         diff_args = (
-            ["-c", "core.quotepath=false", "diff-tree", "--no-commit-id", "--name-only", "-r", commit_sha]
+            ["-c", "core.quotepath=false", "diff-tree", "--root", "--no-commit-id", "--name-status", "-z", "-M", "-r", commit_sha]
             if old_ref is None
-            else ["-c", "core.quotepath=false", "diff", "--name-only", old_ref, new_ref]
+            else ["-c", "core.quotepath=false", "diff", "--name-status", "-z", "-M", old_ref, new_ref]
         )
-        raw = run_git(diff_args, cwd).decode("utf-8", errors="replace")
-        paths = sorted({p for p in raw.splitlines() if p and is_tracked_target(p)})
-        return old_ref, new_ref, paths
+        pairs = parse_name_status_z(run_git(diff_args, cwd))
+        return old_ref, new_ref, sorted(pairs, key=lambda pair: (pair[1] or "", pair[0] or ""))
 
     if mode == "base":
         assert base_ref is not None
         merge_base = run_git(["merge-base", base_ref, "HEAD"], cwd).decode("utf-8", errors="replace").strip()
-        raw = run_git(["-c", "core.quotepath=false", "diff", "--name-only", merge_base, "HEAD"], cwd).decode(
-            "utf-8", errors="replace"
-        )
-        paths = sorted({p for p in raw.splitlines() if p and is_tracked_target(p)})
-        return merge_base, "HEAD", paths
+        raw = run_git(["-c", "core.quotepath=false", "diff", "--name-status", "-z", "-M", merge_base, "HEAD"], cwd)
+        pairs = parse_name_status_z(raw)
+        return merge_base, "HEAD", sorted(pairs, key=lambda pair: (pair[1] or "", pair[0] or ""))
 
     if mode == "staged":
         old_ref = "HEAD" if has_head else None
-        diff_args = ["-c", "core.quotepath=false", "diff", "--cached", "--name-only"]
-        raw = run_git(diff_args, cwd).decode("utf-8", errors="replace")
-        paths = sorted({p for p in raw.splitlines() if p and is_tracked_target(p)})
-        return old_ref, "INDEX", paths
+        diff_args = ["-c", "core.quotepath=false", "diff", "--cached", "--name-status", "-z", "-M"]
+        pairs = parse_name_status_z(run_git(diff_args, cwd))
+        return old_ref, "INDEX", sorted(pairs, key=lambda pair: (pair[1] or "", pair[0] or ""))
 
-    # Default: worktree vs HEAD (including untracked targets)
+    # Default: worktree vs HEAD (including cached paths on unborn HEAD and untracked targets)
     old_ref = "HEAD" if has_head else None
-    paths_set: set[str] = set()
+    seen: set[tuple[str | None, str | None]] = set()
     if has_head:
-        raw = run_git(["-c", "core.quotepath=false", "diff", "--name-only", "HEAD"], cwd).decode(
+        raw = run_git(["-c", "core.quotepath=false", "diff", "--name-status", "-z", "-M", "HEAD"], cwd)
+        seen.update(parse_name_status_z(raw))
+    else:
+        cached = run_git(["-c", "core.quotepath=false", "ls-files", "--cached", "-z"], cwd).decode(
             "utf-8", errors="replace"
         )
-        paths_set.update(p for p in raw.splitlines() if p and is_tracked_target(p))
-    untracked = run_git(["-c", "core.quotepath=false", "ls-files", "--others", "--exclude-standard"], cwd).decode(
-        "utf-8", errors="replace"
-    )
-    paths_set.update(p for p in untracked.splitlines() if p and is_tracked_target(p))
-    return old_ref, "WORKTREE", sorted(paths_set)
+        seen.update((None, p) for p in cached.split("\0") if p and file_kind(p) is not None)
+    untracked = run_git(
+        ["-c", "core.quotepath=false", "ls-files", "--others", "--exclude-standard", "-z"], cwd
+    ).decode("utf-8", errors="replace")
+    seen.update((None, p) for p in untracked.split("\0") if p and file_kind(p) is not None)
+    return old_ref, "WORKTREE", sorted(seen, key=lambda pair: (pair[1] or "", pair[0] or ""))
 
 
 def load_side_text(side: str | None, rel_path: str, cwd: Path) -> str | None:
@@ -143,8 +193,7 @@ def format_version_value(raw: Any, versions: dict[str, Any], referenced_keys: se
                 resolved = versions[ref_key]
                 return resolved if isinstance(resolved, str) else json.dumps(resolved, sort_keys=True)
             return f"<missing-ref:{ref_key}>"
-        parts = [f"{k}={raw[k]}" for k in ("strictly", "require", "prefer") if k in raw]
-        return ", ".join(parts) if parts else json.dumps(raw, sort_keys=True)
+        return json.dumps(raw, sort_keys=True)
     return str(raw)
 
 
@@ -231,15 +280,94 @@ def diff_toml(source: str, old_text: str | None, new_text: str | None) -> list[D
     return changes
 
 
+def strip_kotlin_comments(text: str) -> str:
+    """Remove Kotlin `//` line comments and nested `/* ... */` block comments while preserving string/char literals."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        # Triple-quoted raw string literal (no backslash escaping in Kotlin)
+        if text.startswith('"""', i):
+            out.append('"""')
+            i += 3
+            while i < n:
+                if text.startswith('"""', i):
+                    while i + 3 < n and text[i + 3] == '"':
+                        out.append('"')
+                        i += 1
+                    out.append('"""')
+                    i += 3
+                    break
+                out.append(text[i])
+                i += 1
+            continue
+        # Double-quoted string literal
+        if ch == '"':
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = text[i]
+                out.append(c)
+                i += 1
+                if c == "\\" and i < n:
+                    out.append(text[i])
+                    i += 1
+                elif c == '"' or c == "\n":
+                    break
+            continue
+        # Single-quoted char/string literal
+        if ch == "'":
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = text[i]
+                out.append(c)
+                i += 1
+                if c == "\\" and i < n:
+                    out.append(text[i])
+                    i += 1
+                elif c == "'" or c == "\n":
+                    break
+            continue
+        # Line comment
+        if text.startswith("//", i):
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        # Nested block comment
+        if text.startswith("/*", i):
+            depth = 1
+            i += 2
+            saw_newline = False
+            while i < n and depth > 0:
+                if text.startswith("/*", i):
+                    depth += 1
+                    i += 2
+                elif text.startswith("*/", i):
+                    depth -= 1
+                    i += 2
+                else:
+                    if text[i] == "\n":
+                        out.append("\n")
+                        saw_newline = True
+                    i += 1
+            if not saw_newline:
+                out.append(" ")
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def parse_gradle_coords(text: str | None) -> dict[tuple[str, str], set[str]]:
     """Map (kind, coordinate) -> set of versions found in a build.gradle.kts / settings.gradle.kts."""
     if not text:
         return {}
+    cleaned = strip_kotlin_comments(text)
     found: dict[tuple[str, str], set[str]] = {}
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
-            continue
+    for line in cleaned.splitlines():
         for m in HARDCODED_COORD_RE.finditer(line):
             coord, ver = m.group(1), m.group(2)
             found.setdefault(("gradle-coordinate", coord), set()).add(ver)
@@ -314,19 +442,27 @@ def main(argv: list[str]) -> int:
         mode = "worktree"
 
     try:
-        old_side, new_side, paths = collect_changed_paths(mode, args.base, args.commit, repo_root)
+        old_side, new_side, path_pairs = collect_changed_paths(mode, args.base, args.commit, repo_root)
     except subprocess.CalledProcessError as exc:
         print(f"ERROR: Git diff failed: {exc}", file=sys.stderr)
         return 1
 
     all_changes: list[DepChange] = []
-    for rel_path in paths:
-        old_text = load_side_text(old_side, rel_path, repo_root)
-        new_text = load_side_text(new_side, rel_path, repo_root)
-        if TOML_GLOB_RE.search(rel_path):
-            all_changes.extend(diff_toml(rel_path, old_text, new_text))
-        elif GRADLE_FILE_RE.search(rel_path):
-            all_changes.extend(diff_gradle_file(rel_path, old_text, new_text))
+    for old_path, new_path in path_pairs:
+        old_text = load_side_text(old_side, old_path, repo_root) if old_path else None
+        new_text = load_side_text(new_side, new_path, repo_root) if new_path else None
+        target_path = new_path or old_path
+        if target_path is None:
+            continue
+        if old_path and new_path and old_path != new_path:
+            source = f"{old_path} -> {new_path}"
+        else:
+            source = target_path
+        kind = file_kind(target_path)
+        if kind == "toml":
+            all_changes.extend(diff_toml(source, old_text, new_text))
+        elif kind == "gradle":
+            all_changes.extend(diff_gradle_file(source, old_text, new_text))
 
     if args.json:
         print(json.dumps([asdict(c) for c in all_changes], indent=2))

@@ -26,6 +26,7 @@ Analyze dependency changes in a codebase changeset, review upstream release note
   python3 .agents/skills/dependency-update-analyzer/scripts/diff_deps.py --commit <sha> --json
   ```
   It resolves `[libraries]` and `[plugins]` against `[versions]` in `gradle/*.versions.toml` and detects hardcoded `"group:artifact:version"` / plugin declarations in `build.gradle.kts` / `settings.gradle.kts`.
+- If the diff includes declarations that `diff_deps.py` does not cover—such as Groovy build files (`build.gradle` / `settings.gradle`) or variable/expression-based dependency versions (for example `ext` properties, `gradle.properties`, or interpolated version variables)—inspect those Gradle build files and diffs directly as well.
 - For non-Gradle ecosystems (`package.json`, `Cargo.toml`, `go.mod`, `pom.xml`), inspect their manifest and lock files directly.
 - Record the exact coordinates, `previous_version`, and `new_version` for each modified library, and disregard unchanged libraries to keep the analysis scoped and relevant.
 
