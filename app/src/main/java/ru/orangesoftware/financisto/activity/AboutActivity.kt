@@ -66,9 +66,11 @@ class AboutActivity : ComponentActivity() {
         onPageLoadError: (String?) -> Unit,
         onRenderProcessGone: () -> Unit,
         onRetry: () -> Unit,
+        modifier: Modifier = Modifier,
     ) {
         val selectedIndex = uiState.tabs.indexOf(uiState.selectedTab).coerceAtLeast(0)
         Scaffold(
+            modifier = modifier,
             topBar = {
                 TopAppBar(title = { Text("Financisto (${uiState.appVersion})") })
             },

@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ru.orangesoftware.financisto.core.designsystem.theme.FinancistoTheme
 
@@ -67,9 +68,10 @@ annotation class ThemeScreenshotPreviews
 
 @Composable
 fun ScreenshotSurface(
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     FinancistoTheme {
-        Surface(color = MaterialTheme.colorScheme.background, content = content)
+        Surface(modifier = modifier, color = MaterialTheme.colorScheme.background, content = content)
     }
 }

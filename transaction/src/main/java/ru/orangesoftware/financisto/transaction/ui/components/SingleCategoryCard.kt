@@ -300,59 +300,62 @@ private fun SingleCategoryExpandedPanel(
     onBrowseAllClick: () -> Unit,
     onCreateCategoryClick: () -> Unit,
     onEnableSplitClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val semantic = FinancistoTheme.semanticColors
-    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = semantic.heroBorder)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.tx_header_category_suggestions),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.outline,
-        )
-        TextButton(
-            onClick = onBrowseAllClick,
-            enabled = enabled,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+    Column(modifier = modifier) {
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = semantic.heroBorder)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.tx_action_browse_all),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
+                text = stringResource(R.string.tx_header_category_suggestions),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.outline,
             )
-        }
-    }
-    Spacer(modifier = Modifier.height(4.dp))
-    if (suggestions.isEmpty() && query.isNotBlank()) {
-        Text(
-            text = stringResource(R.string.tx_empty_matching_categories),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-        )
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            suggestions.forEach { cat ->
-                CategorySuggestionItemRow(
-                    category = cat,
-                    isCurrent = cat.id == selectedCategoryId,
-                    enabled = enabled,
-                    onClick = { onSelectCategory(cat.id) },
+            TextButton(
+                onClick = onBrowseAllClick,
+                enabled = enabled,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.tx_action_browse_all),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
+        Spacer(modifier = Modifier.height(4.dp))
+        if (suggestions.isEmpty() && query.isNotBlank()) {
+            Text(
+                text = stringResource(R.string.tx_empty_matching_categories),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                suggestions.forEach { cat ->
+                    CategorySuggestionItemRow(
+                        category = cat,
+                        isCurrent = cat.id == selectedCategoryId,
+                        enabled = enabled,
+                        onClick = { onSelectCategory(cat.id) },
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        SingleCategoryActionRow(
+            allowSplit = allowSplit,
+            enabled = enabled,
+            onCreateCategoryClick = onCreateCategoryClick,
+            onEnableSplitClick = onEnableSplitClick,
+        )
     }
-    Spacer(modifier = Modifier.height(8.dp))
-    SingleCategoryActionRow(
-        allowSplit = allowSplit,
-        enabled = enabled,
-        onCreateCategoryClick = onCreateCategoryClick,
-        onEnableSplitClick = onEnableSplitClick,
-    )
 }
 
 @Composable

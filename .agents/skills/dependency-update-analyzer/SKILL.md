@@ -17,9 +17,17 @@ Analyze dependency changes in a codebase changeset, review upstream release note
 
 ### 1. Identify Dependency Version Changes
 
-- Inspect dependency declaration and lock files in the diff or changeset.
-- Record the exact coordinates, `previous_version`, and `new_version` for each modified library.
-- Disregard unchanged libraries to keep the analysis scoped and relevant.
+- Run the deterministic version-diff helper script first instead of manually parsing TOML/Gradle diffs:
+  ```bash
+  # Working tree vs HEAD (default), staged changes, branch vs base, or specific commit
+  python3 .agents/skills/dependency-update-analyzer/scripts/diff_deps.py
+  python3 .agents/skills/dependency-update-analyzer/scripts/diff_deps.py --staged
+  python3 .agents/skills/dependency-update-analyzer/scripts/diff_deps.py --base origin/main
+  python3 .agents/skills/dependency-update-analyzer/scripts/diff_deps.py --commit <sha> --json
+  ```
+  It resolves `[libraries]` and `[plugins]` against `[versions]` in `gradle/*.versions.toml` and detects hardcoded `"group:artifact:version"` / plugin declarations in `build.gradle.kts` / `settings.gradle.kts`.
+- For non-Gradle ecosystems (`package.json`, `Cargo.toml`, `go.mod`, `pom.xml`), inspect their manifest and lock files directly.
+- Record the exact coordinates, `previous_version`, and `new_version` for each modified library, and disregard unchanged libraries to keep the analysis scoped and relevant.
 
 ### 2. Retrieve Release Notes and Changelogs
 
@@ -76,5 +84,5 @@ For each affected file or module:
 ## Pitfalls to Avoid
 
 - Do not list full upstream changelogs for features the project does not consume. Filter strictly by relevance to the project repository.
-- Avoid guessing version diffs without checking the actual manifest or lockfile state.
+- Avoid guessing version diffs without checking the actual manifest or lockfile state (always run `diff_deps.py` for Gradle / TOML changesets).
 - Always differentiate between compile-time breakages and subtle runtime behavioral modifications.

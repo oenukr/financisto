@@ -210,6 +210,7 @@ dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
     testImplementation(libs.test.junit)
+    testImplementation(libs.test.konsist)
     testImplementation(libs.test.core)
     testImplementation(libs.test.robolectric)
     testImplementation(libs.test.hamcrest)

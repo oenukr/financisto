@@ -18,6 +18,7 @@ class DetektConventionPlugin : Plugin<Project> {
 
             val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
             dependencies.add("detektPlugins", libs.findLibrary("detekt-ktlint").get())
+            dependencies.add("detektPlugins", libs.findLibrary("detekt-compose").get())
 
             val configFile = rootProject.layout.projectDirectory.file("config/detekt.yml")
             val baselineFile = file("detekt-baseline.xml")

@@ -536,43 +536,46 @@ private fun RecentNotesChipRow(
     recentNotes: List<String>,
     enabled: Boolean,
     onSelectRecentNote: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val semantic = FinancistoTheme.semanticColors
-    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = semantic.heroBorder)
-    FlexBox(
-        modifier = Modifier.fillMaxWidth(),
-        config = {
-            wrap(FlexWrap.Wrap)
-            alignItems(FlexAlignItems.Center)
-            gap(6.dp)
-        },
-    ) {
-        Text(
-            text = stringResource(R.string.tx_label_recent_notes),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.outline,
-        )
-        recentNotes.forEach { recent ->
-            FilterChip(
-                selected = recent == currentNote,
-                onClick = { onSelectRecentNote(recent) },
-                enabled = enabled,
-                label = {
-                    Text(
-                        text = recent,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                },
-                shape = CircleShape,
-                colors = FilterChipDefaults.filterChipColors(
-                    containerColor = semantic.pillSurface,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    selectedContainerColor = semantic.topChipBackground,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSurface,
-                ),
-                border = null,
+    Column(modifier = modifier) {
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = semantic.heroBorder)
+        FlexBox(
+            modifier = Modifier.fillMaxWidth(),
+            config = {
+                wrap(FlexWrap.Wrap)
+                alignItems(FlexAlignItems.Center)
+                gap(6.dp)
+            },
+        ) {
+            Text(
+                text = stringResource(R.string.tx_label_recent_notes),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.outline,
             )
+            recentNotes.forEach { recent ->
+                FilterChip(
+                    selected = recent == currentNote,
+                    onClick = { onSelectRecentNote(recent) },
+                    enabled = enabled,
+                    label = {
+                        Text(
+                            text = recent,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    },
+                    shape = CircleShape,
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = semantic.pillSurface,
+                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        selectedContainerColor = semantic.topChipBackground,
+                        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    border = null,
+                )
+            }
         }
     }
 }
