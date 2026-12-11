@@ -113,54 +113,70 @@ private fun PinHeader(
     iconSize: Dp,
     subtitle: String,
     subtitleColor: Color,
-    subtitleModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
+    subtitleHeight: Dp = Dp.Unspecified,
 ) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(iconSize),
-    )
-    Spacer(modifier = Modifier.height(12.dp))
-    Text(
-        text = stringResource(id = R.string.pin_protection),
-        style = MaterialTheme.typography.headlineSmall,
-        color = MaterialTheme.colorScheme.onBackground,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    Text(
-        text = subtitle,
-        style = MaterialTheme.typography.bodyMedium,
-        color = subtitleColor,
-        textAlign = TextAlign.Center,
-        modifier = subtitleModifier,
-    )
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(iconSize),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(id = R.string.pin_protection),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = subtitleColor,
+            textAlign = TextAlign.Center,
+            modifier = if (subtitleHeight != Dp.Unspecified) {
+                Modifier.height(subtitleHeight)
+            } else {
+                Modifier
+            },
+        )
+    }
 }
 
 @Composable
 private fun BiometricLockContent(
     uiState: PinUiState,
     onIntent: (PinIntent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val statusMessage = resolveStatusMessage(uiState)
-    PinHeader(
-        icon = Icons.Filled.Fingerprint,
-        iconSize = 64.dp,
-        subtitle = statusMessage ?: stringResource(id = R.string.fingerprint_hint),
-        subtitleColor = if (statusMessage != null) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-    )
-    Spacer(modifier = Modifier.height(24.dp))
-    Button(onClick = { onIntent(PinIntent.RetryBiometric) }) {
-        Text(text = stringResource(id = R.string.pin_protection_use_fingerprint))
-    }
-    if (uiState.isPinFallbackAllowed) {
-        Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = { onIntent(PinIntent.SwitchToPinFallback) }) {
-            Text(text = stringResource(id = R.string.use_pin))
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PinHeader(
+            icon = Icons.Filled.Fingerprint,
+            iconSize = 64.dp,
+            subtitle = statusMessage ?: stringResource(id = R.string.fingerprint_hint),
+            subtitleColor = if (statusMessage != null) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Button(onClick = { onIntent(PinIntent.RetryBiometric) }) {
+            Text(text = stringResource(id = R.string.pin_protection_use_fingerprint))
+        }
+        if (uiState.isPinFallbackAllowed) {
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(onClick = { onIntent(PinIntent.SwitchToPinFallback) }) {
+                Text(text = stringResource(id = R.string.use_pin))
+            }
         }
     }
 }
@@ -169,6 +185,7 @@ private fun BiometricLockContent(
 private fun PinKeypadContent(
     uiState: PinUiState,
     onIntent: (PinIntent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
     val triggerHaptic = {
@@ -176,47 +193,52 @@ private fun PinKeypadContent(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
-    PinHeader(
-        icon = Icons.Filled.Lock,
-        iconSize = 48.dp,
-        subtitle = resolveStatusMessage(uiState).orEmpty(),
-        subtitleColor = MaterialTheme.colorScheme.error,
-        subtitleModifier = Modifier.height(24.dp),
-    )
-    Spacer(modifier = Modifier.height(12.dp))
-    PinDotsRow(
-        pinLength = uiState.enteredPin.length,
-        errorNonce = uiState.errorNonce,
-        backspaceEnabled = !uiState.isVerifying,
-        onBackspace = {
-            triggerHaptic()
-            onIntent(PinIntent.BackspacePressed)
-        },
-    )
-    Spacer(modifier = Modifier.height(28.dp))
-    PinNumberGrid(
-        enabled = !uiState.isVerifying,
-        isVerifying = uiState.isVerifying,
-        onDigit = { digit ->
-            triggerHaptic()
-            onIntent(PinIntent.DigitPressed(digit))
-        },
-        onClear = {
-            triggerHaptic()
-            onIntent(PinIntent.ClearPressed)
-        },
-        onSubmit = {
-            triggerHaptic()
-            onIntent(PinIntent.SubmitPin)
-        },
-    )
-    if (uiState.isBiometricAvailable) {
-        Spacer(modifier = Modifier.height(16.dp))
-        TextButton(
-            onClick = { onIntent(PinIntent.RetryBiometric) },
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PinHeader(
+            icon = Icons.Filled.Lock,
+            iconSize = 48.dp,
+            subtitle = resolveStatusMessage(uiState).orEmpty(),
+            subtitleColor = MaterialTheme.colorScheme.error,
+            subtitleHeight = 24.dp,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        PinDotsRow(
+            pinLength = uiState.enteredPin.length,
+            errorNonce = uiState.errorNonce,
+            backspaceEnabled = !uiState.isVerifying,
+            onBackspace = {
+                triggerHaptic()
+                onIntent(PinIntent.BackspacePressed)
+            },
+        )
+        Spacer(modifier = Modifier.height(28.dp))
+        PinNumberGrid(
             enabled = !uiState.isVerifying,
-        ) {
-            Text(text = stringResource(id = R.string.pin_protection_use_fingerprint))
+            isVerifying = uiState.isVerifying,
+            onDigit = { digit ->
+                triggerHaptic()
+                onIntent(PinIntent.DigitPressed(digit))
+            },
+            onClear = {
+                triggerHaptic()
+                onIntent(PinIntent.ClearPressed)
+            },
+            onSubmit = {
+                triggerHaptic()
+                onIntent(PinIntent.SubmitPin)
+            },
+        )
+        if (uiState.isBiometricAvailable) {
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                onClick = { onIntent(PinIntent.RetryBiometric) },
+                enabled = !uiState.isVerifying,
+            ) {
+                Text(text = stringResource(id = R.string.pin_protection_use_fingerprint))
+            }
         }
     }
 }

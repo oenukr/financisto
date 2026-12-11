@@ -391,26 +391,32 @@ private fun SplitEditorHeaderAndMode(
     isIncome: Boolean,
     enabled: Boolean,
     onIncomeChanged: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = stringResource(if (isNew) R.string.tx_sheet_add_split_item else R.string.tx_sheet_edit_split_item),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
-            selected = !isIncome,
-            onClick = { onIncomeChanged(false) },
-            enabled = enabled,
-            label = { Text(stringResource(R.string.tx_chip_expense)) },
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = stringResource(if (isNew) R.string.tx_sheet_add_split_item else R.string.tx_sheet_edit_split_item),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
         )
-        FilterChip(
-            selected = isIncome,
-            onClick = { onIncomeChanged(true) },
-            enabled = enabled,
-            label = { Text(stringResource(R.string.tx_chip_income)) },
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = !isIncome,
+                onClick = { onIncomeChanged(false) },
+                enabled = enabled,
+                label = { Text(stringResource(R.string.tx_chip_expense)) },
+            )
+            FilterChip(
+                selected = isIncome,
+                onClick = { onIncomeChanged(true) },
+                enabled = enabled,
+                label = { Text(stringResource(R.string.tx_chip_income)) },
+            )
+        }
     }
 }
 
@@ -425,57 +431,63 @@ private fun SplitEditorFormFields(
     onPickCategory: () -> Unit,
     onOpenCalculator: () -> Unit,
     onPickProject: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val amountBringIntoView = rememberImeBringIntoViewState()
     val noteBringIntoView = rememberImeBringIntoViewState()
-    SplitFieldPickerRow(
-        label = stringResource(R.string.tx_label_category),
-        value = categoryName,
-        enabled = enabled,
-        onClick = onPickCategory,
-    )
-    OutlinedTextField(
-        state = amountState,
-        enabled = enabled,
-        inputTransformation = DecimalInputTransformation,
-        label = { Text(stringResource(R.string.tx_label_amount)) },
-        isError = showAmountError,
-        supportingText = if (showAmountError) {
-            { Text(stringResource(R.string.tx_error_invalid_split_amount)) }
-        } else {
-            null
-        },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        trailingIcon = {
-            IconButton(onClick = onOpenCalculator, enabled = enabled) {
-                Icon(
-                    imageVector = Icons.Rounded.Calculate,
-                    contentDescription = stringResource(R.string.tx_cd_calculator),
-                )
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .imeBringIntoViewContainer(amountBringIntoView)
-            .imeBringIntoViewTrigger(amountBringIntoView),
-    )
-    OutlinedTextField(
-        state = noteState,
-        enabled = enabled,
-        label = { Text(stringResource(R.string.tx_label_note)) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        modifier = Modifier
-            .fillMaxWidth()
-            .imeBringIntoViewContainer(noteBringIntoView)
-            .imeBringIntoViewTrigger(noteBringIntoView),
-    )
-    SplitFieldPickerRow(
-        label = stringResource(R.string.tx_label_project),
-        value = projectName,
-        enabled = enabled,
-        onClick = onPickProject,
-    )
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        SplitFieldPickerRow(
+            label = stringResource(R.string.tx_label_category),
+            value = categoryName,
+            enabled = enabled,
+            onClick = onPickCategory,
+        )
+        OutlinedTextField(
+            state = amountState,
+            enabled = enabled,
+            inputTransformation = DecimalInputTransformation,
+            label = { Text(stringResource(R.string.tx_label_amount)) },
+            isError = showAmountError,
+            supportingText = if (showAmountError) {
+                { Text(stringResource(R.string.tx_error_invalid_split_amount)) }
+            } else {
+                null
+            },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            trailingIcon = {
+                IconButton(onClick = onOpenCalculator, enabled = enabled) {
+                    Icon(
+                        imageVector = Icons.Rounded.Calculate,
+                        contentDescription = stringResource(R.string.tx_cd_calculator),
+                    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .imeBringIntoViewContainer(amountBringIntoView)
+                .imeBringIntoViewTrigger(amountBringIntoView),
+        )
+        OutlinedTextField(
+            state = noteState,
+            enabled = enabled,
+            label = { Text(stringResource(R.string.tx_label_note)) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+            modifier = Modifier
+                .fillMaxWidth()
+                .imeBringIntoViewContainer(noteBringIntoView)
+                .imeBringIntoViewTrigger(noteBringIntoView),
+        )
+        SplitFieldPickerRow(
+            label = stringResource(R.string.tx_label_project),
+            value = projectName,
+            enabled = enabled,
+            onClick = onPickProject,
+        )
+    }
 }
 
 @Composable

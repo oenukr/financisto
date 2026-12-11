@@ -40,9 +40,10 @@ import timber.log.Timber
 fun PermissionsPreferenceContent(
     uiState: PermissionsUiState,
     onBackupFolderSelected: (Uri) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     FinancistoTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
+        Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
             Content(
                 uiState = uiState,
                 onBackupFolderSelected = onBackupFolderSelected,

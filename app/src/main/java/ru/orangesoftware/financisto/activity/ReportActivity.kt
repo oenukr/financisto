@@ -258,7 +258,6 @@ class ReportActivity : ComponentActivity(), RefreshSupportedActivity {
 
     @Composable
     private fun ReportBottomBar(
-        modifier: Modifier = Modifier,
         @StringRes incomeExpenseTitleId: Int,
         currentFilter: WhereFilter,
         currentReport: Report?,
@@ -266,9 +265,10 @@ class ReportActivity : ComponentActivity(), RefreshSupportedActivity {
         onToggleIncomeExpense: () -> Unit,
         @DrawableRes incomeExpenseIcon: Int,
         @StringRes incomeExpenseTitle: Int,
-        shouldDisplayTotal: Boolean = false,
         total: Total,
         onPieButtonClick: () -> Unit,
+        modifier: Modifier = Modifier,
+        shouldDisplayTotal: Boolean = false,
     ) {
         Column(
             modifier = modifier
@@ -317,8 +317,8 @@ class ReportActivity : ComponentActivity(), RefreshSupportedActivity {
 
     @Composable
     private fun ReportTotalRow(
-        modifier: Modifier = Modifier,
         total: Total,
+        modifier: Modifier = Modifier,
     ) {
         val colorForAmount: @Composable (Long) -> Int = { amount ->
             when {
@@ -384,10 +384,10 @@ class ReportActivity : ComponentActivity(), RefreshSupportedActivity {
 
     @Composable
     private fun FilterIconButton(
-        modifier: Modifier = Modifier,
         currentFilter: WhereFilter,
         currentReport: Report?,
         onActivityResult: (ActivityResult) -> Unit,
+        modifier: Modifier = Modifier,
     ) {
         val context = LocalContext.current
 

@@ -31,10 +31,10 @@ import kotlin.math.abs
 
 @Composable
 fun GraphComposable(
-    modifier: Modifier = Modifier,
     unit: GraphUnit,
     maxAmount: Long,
     maxAmountWidth: Long,
+    modifier: Modifier = Modifier,
     onItemClick: (id: Long) -> Unit = {},
 ) {
     val context = LocalContext.current

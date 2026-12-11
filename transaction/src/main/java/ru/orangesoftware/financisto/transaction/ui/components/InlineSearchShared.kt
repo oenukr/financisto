@@ -91,13 +91,16 @@ internal fun isValidDecimalInput(text: CharSequence): Boolean {
     return true
 }
 
+// Material 3 Surface uses separate clickable and static overloads;
+// callers never toggle `onClick` nullability at runtime.
+@Suppress("ContentSlotReused")
 @Composable
 fun FormFieldCardSurface(
     isActive: Boolean,
     modifier: Modifier = Modifier,
+    contentModifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    contentModifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val semantic = FinancistoTheme.semanticColors
